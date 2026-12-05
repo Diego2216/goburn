@@ -23,8 +23,8 @@ if (canvas) {
         else context.lineTo(x, y);
       }
       const bright = row % 32;
-      context.strokeStyle = bright < 4 ? 'rgba(255,29,73,.68)' :
-        'rgba(130,129,155,' + (.15 + (1 - depth) * .32) + ')';
+      context.strokeStyle = bright < 4 ? 'rgba(250,24,57,.68)' :
+        'rgba(145,145,145,' + (.15 + (1 - depth) * .32) + ')';
       context.lineWidth = bright === 0 ? 1.6 : 1;
       context.stroke();
     }

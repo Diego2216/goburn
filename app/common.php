@@ -75,7 +75,7 @@ function brandHeader(): void
 
 function page(string $title): void
 {
-    echo '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b0b10"><link rel="icon" href="assets/goburn.webp"><title>'.h($title).' | GoBurn</title><link rel="stylesheet" href="assets/site.css"></head><body>';
+    echo '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090909"><link rel="icon" href="assets/goburn.webp"><title>'.h($title).' | GoBurn</title><link rel="stylesheet" href="assets/site.css"></head><body>';
     brandHeader();
     echo '<main class="inside"><h1>'.h($title).'</h1>';
 }

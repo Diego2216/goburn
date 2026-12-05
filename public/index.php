@@ -24,7 +24,7 @@ if (is_file($configPath)) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0b0b10">
+<meta name="theme-color" content="#090909">
 <link rel="icon" href="assets/goburn.webp">
 <title>GoBurn | Curadoria de anúncios</title>
 <link rel="stylesheet" href="assets/site.css">
