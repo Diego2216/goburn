@@ -24,15 +24,26 @@ if (is_file($configPath)) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0b10">
+<link rel="icon" href="assets/goburn.webp">
 <title>GoBurn | Curadoria de anúncios</title>
 <link rel="stylesheet" href="assets/site.css">
 </head>
 <body>
-<header><strong>GoBurn</strong><span>Curadoria de anúncios</span><a href="login.php">Entrar</a></header>
+<?php brandHeader(); ?>
 <main>
-<h1>Por dentro do anúncio.</h1>
-<p class="intro">Veja como uma oferta chama atenção, apresenta o produto e convida à compra.</p>
-<section aria-labelledby="sample">
+<div class="hero">
+<canvas class="terrain" aria-hidden="true"></canvas>
+<div class="hero-copy">
+<p class="kicker">Inteligência de anúncios</p>
+<h1>Por dentro<br>do <em>anúncio.</em></h1>
+<p class="intro">Descubra como uma oferta chama atenção, apresenta o produto e convida à compra.</p>
+<a class="button" href="#amostra">Explorar a curadoria <span aria-hidden="true">↓</span></a>
+</div>
+<div class="mark-stage" aria-hidden="true"><i></i><img src="assets/goburn.webp" alt="" width="720" height="720" fetchpriority="high"></div>
+</div>
+<div class="cards">
+<section class="panel" id="amostra" aria-labelledby="sample">
 <h2 id="sample">Amostra da curadoria</h2>
 <?php if ($unavailable): ?>
 <p>A consulta está temporariamente indisponível. Tente novamente em instantes.</p>
@@ -46,11 +57,12 @@ if (is_file($configPath)) {
 <p>A primeira análise está em preparação.</p>
 <?php endif; ?>
 </section>
-<section><h2>Assinatura GoBurn</h2><p>Acesse o catálogo de análises e consulte o anúncio original de cada oferta.</p>
+<section class="panel"><h2>Assinatura GoBurn</h2><p>Acesse o catálogo de análises e consulte o anúncio original de cada oferta.</p>
 <?php $offer = settings();
 if (parse_url($offer['checkout_url'], PHP_URL_SCHEME) === 'https' && parse_url($offer['checkout_url'], PHP_URL_HOST) === 'lastlink.com' && $offer['plan_label'] !== ''): ?>
 <a href="<?= h($offer['checkout_url']) ?>">Assinar · <?= h($offer['plan_label']) ?></a>
 <?php else: ?><p>Inscrições em preparação.</p><?php endif; ?></section>
-</main>
+</div></main>
+<script src="assets/terrain.js" defer></script>
 </body>
 </html>

@@ -15,6 +15,7 @@ jobs:
           mysql -uroot -proot -e 'CREATE DATABASE goburn_test'
           mysql -uroot -proot goburn_test < database/001_initial.sql
           mysql -uroot -proot goburn_test < database/002_access.sql
+          mysql -uroot -proot goburn_test < database/003_analysis_page.sql
       - name: Validar eventos de acesso e navegação
         run: |
           printf '%s\n' "<?php return ['dsn'=>'mysql:host=127.0.0.1;dbname=goburn_test;charset=utf8mb4','user'=>'root','password'=>'root'];" > config/database.php

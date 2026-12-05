@@ -5,7 +5,7 @@ Curadoria de anúncios. A página pública mostra a última amostra publicada. O
 ## Instalação
 
 1. Use PHP 8.3 com PDO MySQL, HTTPS e somente `public/` como raiz web. Preserve os demais diretórios fora da área pública.
-2. Aplique `database/001_initial.sql` em um banco novo. Aplique `database/002_access.sql` uma vez em seguida. Para atualizar uma instalação já inicializada, aplique somente a segunda migração. Faça backup antes.
+2. Aplique `database/001_initial.sql` em um banco novo. Aplique `database/002_access.sql` e `database/003_analysis_page.sql` nessa ordem. Para atualizar uma instalação já inicializada, aplique apenas as migrações ainda pendentes. Faça backup antes.
 3. Copie `config/database.example.php` para `config/database.php`. O usuário da aplicação precisa ler e editar análises, autorizações e códigos de acesso. A migração pode ser executada por outro usuário.
 4. Copie `config/service.example.php` para `config/service.php`. Informe o e-mail do editor em `admin_email` e o remetente autorizado pela hospedagem em `mail_from`. Confirme entrega real do PHP mail() com esse remetente.
 5. Abra `/login.php`, solicite o código pelo e-mail do editor e entre em **Administrar análises**. Cada código vale dez minutos e permite cinco tentativas. O mesmo fluxo serve para primeiro acesso e recuperação do assinante.
@@ -23,4 +23,4 @@ Inclua a URL de login nas instruções pós-compra e na mensagem privada do What
 
 O fluxo de verificação em GitHub Actions usa banco descartável, migrações, testes de eventos repetidos e fora de ordem, login por código e publicação de conteúdo público e reservado. Para homologar a instalação, confira no celular a compra, o recebimento de e-mail, a abertura do catálogo e a remoção de acesso em um fim de assinatura. Valide também a entrega dos dois eventos pela conta do produto.
 
-A tabela de observações da primeira migração conserva contagens por página, mercado e instante. A interface editorial desta versão administra análises. A coleta de contagens e os envios ao grupo são manuais.
+A tabela de observações da primeira migração conserva contagens por página, mercado e instante. No administrativo, associe a análise ao ID numérico da página e abra **Registrar contagem**. O assinante consulta o histórico pelo catálogo, com filtro por mercado. A equipe coleta as contagens e envia as mensagens ao grupo manualmente.

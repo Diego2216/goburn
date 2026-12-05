@@ -68,9 +68,16 @@ function go(string $path): never
     exit;
 }
 
+function brandHeader(): void
+{
+    echo '<header class="top"><a class="brand" href="./" aria-label="GoBurn, início"><img src="assets/goburn.webp" alt="" width="38" height="38">GoBurn</a><nav aria-label="Principal"><a class="section-link" href="./#amostra">Curadoria</a><a class="access-link" href="painel.php">Área do assinante <span aria-hidden="true">↗</span></a></nav></header>';
+}
+
 function page(string $title): void
 {
-    echo '<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'.h($title).' | GoBurn</title><link rel="stylesheet" href="assets/site.css"><body><header><a href="./">GoBurn</a><span>Curadoria de anúncios</span></header><main><h1>'.h($title).'</h1>';
+    echo '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b0b10"><link rel="icon" href="assets/goburn.webp"><title>'.h($title).' | GoBurn</title><link rel="stylesheet" href="assets/site.css"></head><body>';
+    brandHeader();
+    echo '<main class="inside"><h1>'.h($title).'</h1>';
 }
 
 set_exception_handler(static function (Throwable $e): void {
