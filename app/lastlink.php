@@ -1,0 +1,42 @@
+<?php
+declare(strict_types=1);
+
+// Access timestamps can contain seven fractional digits. Keep the last digit for ordering.
+function accessTime(string $timestamp): string
+{
+    if (!preg_match('/^(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d)(?:\.(\d{1,7}))?(Z|[+-]\d\d:\d\d)?$/D', $timestamp, $parts)) {
+        throw new InvalidArgumentException('Data inválida');
+    }
+    $date = new DateTimeImmutable($parts[1].($parts[3] ?? 'Z'));
+    $warnings = DateTimeImmutable::getLastErrors();
+    if ($warnings && ($warnings['warning_count'] || $warnings['error_count'])) throw new InvalidArgumentException('Data inválida');
+    return $date->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s').'.'.str_pad($parts[2] ?? '', 7, '0');
+}
+
+function applyEvent(array $event, string $product): void
+{
+    $kind = $event['Event'] ?? '';
+    if (!in_array($kind, ['Product_Access_Started','Product_Access_Ended'], true)) return;
+    if (!isset($event['IsTest']) || !is_bool($event['IsTest'])) throw new InvalidArgumentException('IsTest inválido');
+    if ($event['IsTest']) return;
+    $data = $event['Data'] ?? [];
+    if (($data['Product']['Id'] ?? '') !== $product || strtolower($data['AccessType'] ?? '') !== 'subscription') return;
+    $id = $data['SubscriptionId'] ?? '';
+    $email = strtolower(trim($data['Member']['Email'] ?? ''));
+    if (!preg_match('/^[a-zA-Z0-9_-]{1,100}$/D', $id) || strlen($email)>254 || !filter_var($email,FILTER_VALIDATE_EMAIL)) {
+        throw new InvalidArgumentException('Assinatura inválida');
+    }
+    $active = $kind === 'Product_Access_Started';
+    $at = accessTime($data[$active ? 'AccessStartedAt' : 'AccessEndedAt'] ?? '');
+    $db = database();
+    $db->beginTransaction();
+    try {
+        query('INSERT INTO entitlements (subscription_id,email,active,effective_at) VALUES (?,?,?,?) ON DUPLICATE KEY UPDATE subscription_id=VALUES(subscription_id)', [$id,$email,(int)$active,$at]);
+        // Prefer removal when both events share an effective timestamp.
+        query('UPDATE entitlements SET email=?,active=?,effective_at=? WHERE subscription_id=? AND (effective_at < ? OR (effective_at=? AND active > ?))', [$email,(int)$active,$at,$id,$at,$at,(int)$active]);
+        $db->commit();
+    } catch (Throwable $e) {
+        $db->rollBack();
+        throw $e;
+    }
+}

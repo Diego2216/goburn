@@ -1,0 +1,56 @@
+<?php
+declare(strict_types=1);
+require __DIR__.'/../app/common.php';
+webSession();
+$message = '';
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $action = $_POST['action'] ?? '';
+    if ($action === 'logout') {
+        $_SESSION = [];
+        session_destroy();
+        go('./');
+    }
+    $email = strtolower(trim((string)($_POST['email'] ?? '')));
+    $valid = strlen($email) <= 254 && filter_var($email, FILTER_VALIDATE_EMAIL);
+    if ($action === 'request') {
+        $message = 'Se o e-mail tiver acesso, você receberá um código válido por dez minutos.';
+        if ($valid && memberRole($email)) {
+            $from = settings()['mail_from'];
+            if (!filter_var($from, FILTER_VALIDATE_EMAIL)) throw new RuntimeException('Email unavailable');
+            $code = bin2hex(random_bytes(5));
+            $digest = hash('sha256', $code);
+            $db = database();
+            $db->beginTransaction();
+            query("INSERT INTO login_codes (email,digest,issued_at) VALUES (?, '', '2000-01-01') ON DUPLICATE KEY UPDATE email=VALUES(email)", [$email]);
+            $issued = query('UPDATE login_codes SET digest=?,issued_at=UTC_TIMESTAMP(),attempts=0 WHERE email=? AND issued_at < UTC_TIMESTAMP() - INTERVAL 1 MINUTE', [$digest,$email])->rowCount();
+            $db->commit();
+            if ($issued && !mail($email, 'Seu acesso GoBurn', "Seu código de acesso: ".$code, 'From: '.$from)) {
+                query('DELETE FROM login_codes WHERE email=? AND digest=?', [$email,$digest]);
+                throw new RuntimeException('Email unavailable');
+            }
+        }
+    } elseif ($action === 'verify') {
+        $message = 'Código inválido ou expirado.';
+        if ($valid) {
+            $db = database();
+            $db->beginTransaction();
+            $row = query('SELECT digest FROM login_codes WHERE email=? AND attempts < 5 AND issued_at > UTC_TIMESTAMP() - INTERVAL 10 MINUTE FOR UPDATE', [$email])->fetchColumn();
+            $success = $row && hash_equals($row, hash('sha256', strtolower(trim((string)($_POST['code'] ?? '')))));
+            if ($success) query('DELETE FROM login_codes WHERE email=?', [$email]);
+            elseif ($row) query('UPDATE login_codes SET attempts=attempts+1 WHERE email=?', [$email]);
+            $db->commit();
+            if ($success && memberRole($email)) {
+                session_regenerate_id(true);
+                $_SESSION['email'] = $email;
+                $_SESSION['csrf'] = bin2hex(random_bytes(32));
+                go('painel.php');
+            }
+        }
+    }
+}
+page('Entrar');
+if ($message) echo '<p role="status">'.h($message).'</p>';
+?>
+<form method="post"><?= csrf() ?><label>E-mail da assinatura<input type="email" name="email" autocomplete="email" required></label><button name="action" value="request">Receber código por e-mail</button></form>
+<form method="post"><?= csrf() ?><label>E-mail<input type="email" name="email" value="<?= h($email ?? '') ?>" required></label><label>Código recebido<input name="code" autocomplete="one-time-code" maxlength="10" required></label><button name="action" value="verify">Entrar</button></form>
+</main></body></html>

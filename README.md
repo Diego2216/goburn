@@ -1,19 +1,26 @@
 # GoBurn
 
-Curadoria de anúncios em português. A página pública exibe a última amostra editorial publicada. Rascunhos, conteúdo reservado e registros com publicação futura ficam fora dessa consulta.
+Curadoria de anúncios. A página pública mostra a última amostra publicada. O catálogo autenticado inclui análises públicas e reservadas. O editor pode criar, editar, publicar e devolver uma análise a rascunho.
 
-## Executar
+## Instalação
 
-Use PHP 8.3 com PDO MySQL. Na raiz do projeto, execute `php -S localhost:8080 -t public`. Sem configuração de banco, a página abre em estado de pré-lançamento.
+1. Use PHP 8.3 com PDO MySQL, HTTPS e somente `public/` como raiz web. Preserve os demais diretórios fora da área pública.
+2. Aplique `database/001_initial.sql` em um banco novo. Aplique `database/002_access.sql` uma vez em seguida. Para atualizar uma instalação já inicializada, aplique somente a segunda migração. Faça backup antes.
+3. Copie `config/database.example.php` para `config/database.php`. O usuário da aplicação precisa ler e editar análises, autorizações e códigos de acesso. A migração pode ser executada por outro usuário.
+4. Copie `config/service.example.php` para `config/service.php`. Informe o e-mail do editor em `admin_email` e o remetente autorizado pela hospedagem em `mail_from`. Confirme entrega real do PHP mail() com esse remetente.
+5. Abra `/login.php`, solicite o código pelo e-mail do editor e entre em **Administrar análises**. Cada código vale dez minutos e permite cinco tentativas. O mesmo fluxo serve para primeiro acesso e recuperação do assinante.
+6. Na Lastlink crie o produto e configure preço e periodicidade. Informe em `checkout_url` o checkout HTTPS da Lastlink e em `plan_label` a condição comercial real. Sem ambos, a página informa que as inscrições estão em preparação.
 
-## Configurar na hospedagem
+## Sincronizar o direito de acesso
 
-1. Mantenha a estrutura de pastas e configure somente `public/` como raiz pública. Mantenha os arquivos de configuração fora da pasta acessível pela web.
-2. Em um banco MySQL próprio da GoBurn, aplique `database/001_initial.sql` uma vez.
-3. Copie `config/database.example.php` para `config/database.php` e preencha os dados da hospedagem. Para a página pública, use um usuário com leitura na tabela de análises.
-4. Para publicar a primeira amostra, cadastre uma linha em `analyses` com título, texto editorial, link HTTPS da fonte, `visibility = 'public'` e data UTC em `published_at`. Confira no celular. Um erro no banco configurado devolve HTTP 503.
-5. Mantenha as observações de volume em `observations`. Compare datas usando o mesmo identificador de página e filtro de mercado.
+Configure `lastlink_product` com o identificador do produto e `webhook_key` com um segredo aleatório (por exemplo, gere com `php -r 'echo bin2hex(random_bytes(32));'`). Mantenha o arquivo de configuração privado.
 
-## Escopo desta base
+Cadastre na Lastlink a URL HTTPS `/lastlink.php?key=SEGREDO` do seu domínio para os eventos `Product_Access_Started` e `Product_Access_Ended`. A URL completa é uma credencial: restrinja o acesso aos logs da hospedagem e omita a query dos logs quando possível. Os eventos de teste são reconhecidos sem criar assinantes. Cada alteração considera o produto, o tipo de acesso por assinatura e a data efetiva para tolerar duplicatas e entregas fora de ordem. Cancelar a renovação preserva o acesso até a Lastlink comunicar seu encerramento.
 
-Inclui página inicial, leitura de amostra pública e estrutura de dados para curadoria e histórico. Área administrativa, autenticação de assinantes, checkout e integração Lastlink são etapas posteriores. A página inicial não coleta dados de pagamento.
+Inclua a URL de login nas instruções pós-compra e na mensagem privada do WhatsApp. O envio dessas mensagens pelo WhatsApp é manual. O assinante informa o e-mail registrado na Lastlink e recebe um código nessa caixa postal. Um editor tem acesso pelo e-mail definido no serviço.
+
+## Validação
+
+O fluxo de verificação em GitHub Actions usa banco descartável, migrações, testes de eventos repetidos e fora de ordem, login por código e publicação de conteúdo público e reservado. Para homologar a instalação, confira no celular a compra, o recebimento de e-mail, a abertura do catálogo e a remoção de acesso em um fim de assinatura. Valide também a entrega dos dois eventos pela conta do produto.
+
+A tabela de observações da primeira migração conserva contagens por página, mercado e instante. A interface editorial desta versão administra análises. A coleta de contagens e os envios ao grupo são manuais.

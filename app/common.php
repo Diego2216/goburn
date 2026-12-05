@@ -1,0 +1,80 @@
+<?php
+declare(strict_types=1);
+
+function settings(): array
+{
+    static $settings;
+    return $settings ??= array_replace(require __DIR__.'/../config/service.example.php',
+        is_file(__DIR__.'/../config/service.php') ? require __DIR__.'/../config/service.php' : []);
+}
+
+function database(): PDO
+{
+    static $db;
+    if (!$db) {
+        $path = __DIR__.'/../config/database.php';
+        if (!is_file($path)) {
+            throw new RuntimeException('Database unavailable');
+        }
+        $cfg = require $path;
+        $db = new PDO($cfg['dsn'], $cfg['user'], $cfg['password'], [
+            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+            PDO::ATTR_EMULATE_PREPARES => false,
+        ]);
+    }
+    return $db;
+}
+
+function query(string $sql, array $args = []): PDOStatement
+{
+    $stmt = database()->prepare($sql);
+    $stmt->execute($args);
+    return $stmt;
+}
+
+function h(string $value): string
+{
+    return htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+}
+
+function memberRole(string $email): ?string
+{
+    if ($email === '') return null;
+    if ($email === strtolower(trim(settings()['admin_email']))) return 'admin';
+    return query('SELECT 1 FROM entitlements WHERE email=? AND active=1 LIMIT 1', [$email])->fetchColumn() ? 'member' : null;
+}
+
+function webSession(): void
+{
+    ini_set('session.use_strict_mode', '1');
+    session_set_cookie_params(['httponly'=>true, 'secure'=>true, 'samesite'=>'Lax', 'path'=>'/']);
+    session_start();
+    header('Cache-Control: no-store');
+    $_SESSION['csrf'] ??= bin2hex(random_bytes(32));
+    if ($_SERVER['REQUEST_METHOD'] === 'POST' && !hash_equals($_SESSION['csrf'], (string)($_POST['csrf'] ?? ''))) {
+        http_response_code(403);
+        exit('Formulário expirado. Reabra a página.');
+    }
+}
+
+function csrf(): string
+{
+    return '<input type="hidden" name="csrf" value="'.h($_SESSION['csrf']).'">';
+}
+
+function go(string $path): never
+{
+    header('Location: '.$path, true, 303);
+    exit;
+}
+
+function page(string $title): void
+{
+    echo '<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'.h($title).' | GoBurn</title><link rel="stylesheet" href="assets/site.css"><body><header><a href="./">GoBurn</a><span>Curadoria de anúncios</span></header><main><h1>'.h($title).'</h1>';
+}
+
+set_exception_handler(static function (Throwable $e): void {
+    error_log('GoBurn: falha de processamento em '.basename($e->getFile()).' linha '.$e->getLine());
+    http_response_code(503);
+    echo 'Serviço temporariamente indisponível.';
+});
