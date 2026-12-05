@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-require __DIR__.'/../app/common.php';
+require __DIR__.'/_bootstrap.php';
 webSession();
 $role = memberRole($_SESSION['email'] ?? '');
 if (!$role) go('login.php');

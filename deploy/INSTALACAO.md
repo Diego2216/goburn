@@ -1,0 +1,37 @@
+# GoBurn — instalação Locaweb (FTP)
+ 
+## 1. Preparar
+- Faça backup do site e do banco existentes. Não sobrescreva os outros domínios.
+- No painel Locaweb, confirme o diretório raiz específico de goburn.com.br, PHP 8.3, PDO MySQL, HTTPS e o acesso FTP seguro disponível.
+- Use um banco dedicado à GoBurn. Não use o banco de outro sistema.
+ 
+## 2. Transferir somente os arquivos corretos
+O pacote contém site/, goburn-private/, sql/ e documentação.
+- Envie o conteúdo de site/ (incluindo .htaccess e .user.ini) para a raiz EXATA do domínio indicada no painel; não crie uma pasta site dentro dela.
+- Envie goburn-private/ para fora de TODAS as raízes públicas, por exemplo /home/LOGIN_FTP/goburn-private. Não coloque esta pasta dentro de public_html, nem em outro domínio público.
+- Copie location.example.php para a raiz do domínio com o nome _location.php e ajuste o caminho absoluto. O arquivo apenas aponta para a pasta privada; não contém senhas.
+- Não envie sql/, este manual, preflight.php, arquivos Git, testes ou arquivos ZIP para a raiz web.
+- Se o FTP não permite gravar fora de public_html, interrompa a instalação e solicite um diretório privado acessível ao PHP. Não improvise com credenciais públicas.
+ 
+## 3. Banco
+- Importe 001_initial.sql, 002_access.sql e 003_analysis_page.sql nessa ordem via phpMyAdmin em um banco novo. Em banco já existente, faça backup e aplique somente migrações ainda não executadas. Não execute scripts duas vezes.
+- Na pasta privada config/, copie database.example.php para database.php. Preencha DSN (host MySQL do painel, nome do banco, charset utf8mb4), usuário e senha.
+- A conta da aplicação deve ter somente permissões de leitura e escrita necessárias; use uma conta separada para migrações se disponível.
+ 
+## 4. Serviço e Lastlink
+- Copie service.example.php para service.php na pasta privada. Preencha admin_email, mail_from (remetente autorizado), lastlink_product, webhook_key, checkout_url e plan_label. Gere webhook_key com 32 bytes aleatórios (ex.: php -r 'echo bin2hex(random_bytes(32));').
+- Preserve sales_enabled como false durante toda a homologação. Nenhuma venda deve ser iniciada pelo site antes dos testes.
+- Na Lastlink, configure o produto de assinatura e webhook HTTPS https://goburn.com.br/lastlink.php?key=SEGREDO para Product_Access_Started e Product_Access_Ended. Proteja a URL como credencial, não divulgue e restrinja logs.
+- Configure o endereço https://goburn.com.br/login.php nas instruções pós-compra. O WhatsApp segue manual.
+ 
+## 5. Homologação obrigatória
+- Se houver SSH, execute php preflight.php /home/LOGIN_FTP/goburn-private a partir de uma pasta privada (nunca publique o preflight).
+- Confirme HTTPS, abertura no celular, imagem do raio e animação; confirme que /_location.php e arquivos ocultos não revelam conteúdo; se .htaccess causar HTTP 500, verifique as diretivas permitidas com a Locaweb, não remova a proteção indiscriminadamente.
+- Confirme que app/, config/, sql/ e goburn-private/ não podem ser acessados pela web em nenhum domínio da hospedagem.
+- Confirme entrega de código no e-mail real do editor; publique uma amostra e uma análise exclusiva; confira anonimato, rascunhos e acesso do assinante.
+- Envie eventos de teste da Lastlink, depois valide uma assinatura controlada, acesso e encerramento real. Eventos de teste não concedem acesso.
+- Valide checkout e condições comerciais, suporte e documentos legais antes de habilitar sales_enabled=true. Confirme que o botão de compra aponta para a oferta real.
+- Em caso de falha: mantenha sales_enabled=false, preserve backup, registre erro sem dados pessoais ou segredos e corrija antes de lançar.
+ 
+## 6. Gerar novamente o pacote
+No checkout do repositório: python3 deploy/build_ftp.py. O resultado é dist/goburn-ftp.zip. A lista é explícita e não inclui configurações locais com segredos.

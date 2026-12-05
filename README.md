@@ -24,3 +24,7 @@ Inclua a URL de login nas instruções pós-compra e na mensagem privada do What
 O fluxo de verificação em GitHub Actions usa banco descartável, migrações, testes de eventos repetidos e fora de ordem, login por código e publicação de conteúdo público e reservado. Para homologar a instalação, confira no celular a compra, o recebimento de e-mail, a abertura do catálogo e a remoção de acesso em um fim de assinatura. Valide também a entrega dos dois eventos pela conta do produto.
 
 A tabela de observações da primeira migração conserva contagens por página, mercado e instante. No administrativo, associe a análise ao ID numérico da página e abra **Registrar contagem**. O assinante consulta o histórico pelo catálogo, com filtro por mercado. A equipe coleta as contagens e envia as mensagens ao grupo manualmente.
+
+## Pacote FTP Locaweb
+
+Consulte [deploy/INSTALACAO.md](deploy/INSTALACAO.md). Gere o pacote com `python3 deploy/build_ftp.py`. Em hospedagem compartilhada a raiz pública e a pasta privada são separadas via `public/_location.php` (modelo em `deploy/location.example.php`). O checkout fica desativado por padrão; configure `sales_enabled` como `true` somente após homologação. O preflight é somente CLI e não deve ser publicado.

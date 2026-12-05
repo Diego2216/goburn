@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
-require __DIR__.'/../app/common.php';
-require __DIR__.'/../app/lastlink.php';
+require __DIR__.'/_bootstrap.php';
+require GOBURN_ROOT.'/app/lastlink.php';
 header('Cache-Control: no-store');
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Allow: POST');
@@ -18,7 +18,7 @@ if (!hash_equals($config['webhook_key'], (string)($_GET['key'] ?? ''))) {
     exit;
 }
 $body = file_get_contents('php://input', false, null, 0, 131073);
-if (strlen($body) > 131072) {
+if ($body === false || strlen($body) > 131072) {
     http_response_code(413);
     exit;
 }

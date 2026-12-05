@@ -2,3 +2,6 @@ config/database.php
 .env
 *.log
 config/service.php
+
+public/_location.php
+/dist/

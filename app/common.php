@@ -1,6 +1,21 @@
 <?php
 declare(strict_types=1);
 
+function checkoutReady(array $offer): bool
+{
+    $url = $offer['checkout_url'];
+    return is_string($url) && filter_var($url, FILTER_VALIDATE_URL)
+        && parse_url($url, PHP_URL_SCHEME) === 'https'
+        && parse_url($url, PHP_URL_HOST) === 'lastlink.com'
+        && parse_url($url, PHP_URL_USER) === null
+        && parse_url($url, PHP_URL_PASS) === null
+        && $offer['plan_label'] !== ''
+        && $offer['lastlink_product'] !== ''
+        && strlen($offer['webhook_key']) >= 32
+        && filter_var($offer['admin_email'], FILTER_VALIDATE_EMAIL)
+        && filter_var($offer['mail_from'], FILTER_VALIDATE_EMAIL);
+}
+
 function settings(): array
 {
     static $settings;

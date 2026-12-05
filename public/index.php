@@ -1,12 +1,12 @@
 <?php
 declare(strict_types=1);
 
-require __DIR__ . '/../app/common.php';
+require __DIR__.'/_bootstrap.php';
 
 
 $sample = null;
 $unavailable = false;
-$configPath = dirname(__DIR__) . '/config/database.php';
+$configPath = GOBURN_ROOT . '/config/database.php';
 if (is_file($configPath)) {
     try {
         $sample = database()->query("SELECT title, editorial_text, source_url FROM analyses
@@ -59,7 +59,7 @@ if (is_file($configPath)) {
 </section>
 <section class="panel"><h2>Assinatura GoBurn</h2><p>Acesse o catálogo de análises e consulte o anúncio original de cada oferta.</p>
 <?php $offer = settings();
-if (parse_url($offer['checkout_url'], PHP_URL_SCHEME) === 'https' && parse_url($offer['checkout_url'], PHP_URL_HOST) === 'lastlink.com' && $offer['plan_label'] !== ''): ?>
+if (!$unavailable && $offer['sales_enabled'] === true && is_file($configPath) && checkoutReady($offer)): ?>
 <a href="<?= h($offer['checkout_url']) ?>">Assinar · <?= h($offer['plan_label']) ?></a>
 <?php else: ?><p>Inscrições em preparação.</p><?php endif; ?></section>
 </div></main>

@@ -1,12 +1,17 @@
 <?php
 declare(strict_types=1);
-require __DIR__.'/../app/common.php';
+require __DIR__.'/_bootstrap.php';
 webSession();
 $message = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $action = $_POST['action'] ?? '';
     if ($action === 'logout') {
         $_SESSION = [];
+        if (ini_get('session.use_cookies')) {
+            $params = session_get_cookie_params();
+            setcookie(session_name(), '', ['expires'=>time()-3600,'path'=>$params['path'],
+                'domain'=>$params['domain'],'secure'=>$params['secure'],'httponly'=>true,'samesite'=>'Lax']);
+        }
         session_destroy();
         go('./');
     }
