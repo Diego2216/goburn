@@ -28,8 +28,12 @@ function loginEmailMessage(string $email, string $code, bool $test=false): strin
     $plain = "GoBurn\nSeu codigo de acesso: ".$code."\nValido por 10 minutos. Se nao solicitou, ignore esta mensagem. Nunca compartilhe seu codigo.";
     $html = '<!doctype html><html lang="pt-BR"><body style="margin:0;background:#090909;color:#ffffff;font-family:Arial,sans-serif"><table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr><td align="center" style="padding:32px 16px"><table role="presentation" width="100%" style="max-width:520px;background:#171717;border:1px solid #383838;border-top:4px solid #fa1839;border-collapse:separate"><tr><td style="padding:32px"><p style="font-size:24px;font-weight:bold;margin:0;color:#fff"><span style="color:#fa1839">&#9889;</span> GoBurn</p><p style="color:#c6c6c6;font-size:12px;letter-spacing:1px;margin-top:8px">INTELIGÊNCIA DE ANÚNCIOS</p><h1 style="font-size:26px;color:#fff;margin:32px 0 12px">Seu acesso está a um passo.</h1><p style="color:#c6c6c6;line-height:1.6">Use o código abaixo para entrar na sua conta GoBurn.</p><div style="background:#090909;border:1px solid #fa1839;padding:18px 8px;text-align:center;font-family:monospace;font-size:28px;letter-spacing:3px;font-weight:bold;color:#fff">'.htmlspecialchars($code, ENT_QUOTES, 'UTF-8').'</div><p style="color:#c6c6c6;font-size:14px;line-height:1.6">Válido por 10 minutos. Nunca compartilhe seu código. Se você não solicitou este acesso, ignore esta mensagem.</p><p style="color:#9a9a9a;font-size:12px;border-top:1px solid #383838;padding-top:20px">GoBurn · Mensagem automática de segurança</p></td></tr></table></td></tr></table></body></html>';
     if ($test) {
-        $plain = "TESTE DE ENVIO — este codigo nao permite acesso.\n".$plain;
-        $html = str_replace('Seu acesso está a um passo.','Teste de envio GoBurn — código sem acesso',$html);
+        $plain = "GoBurn\nTeste SMTP concluido. Esta mensagem nao contem um codigo de acesso. Solicite o codigo pelo site.";
+        $html = str_replace(
+            ['Seu acesso está a um passo.','Use o código abaixo para entrar na sua conta GoBurn.',htmlspecialchars($code, ENT_QUOTES, 'UTF-8'),'Válido por 10 minutos. Nunca compartilhe seu código. Se você não solicitou este acesso, ignore esta mensagem.'],
+            ['Teste de envio GoBurn','Esta mensagem confirma apenas a entrega do e-mail.','SMTP OK','Nenhum código de acesso foi gerado neste teste. Para entrar, solicite o código pelo site.'],
+            $html
+        );
     }
     $crlf = "\r\n";
     $headers = [

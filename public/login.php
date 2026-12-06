@@ -27,10 +27,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $db = database();
             $db->beginTransaction();
             query("INSERT INTO login_codes (email,digest,issued_at) VALUES (?, '', '2000-01-01') ON DUPLICATE KEY UPDATE email=VALUES(email)", [$email]);
-            $issued = query('UPDATE login_codes SET digest=?,issued_at=UTC_TIMESTAMP(),attempts=0 WHERE email=? AND issued_at < UTC_TIMESTAMP() - INTERVAL 1 MINUTE', [$digest,$email])->rowCount();
+            $issued = query('UPDATE login_codes SET digest=?,issued_at=UTC_TIMESTAMP(),attempts=0 WHERE email=? AND issued_at <= UTC_TIMESTAMP() - INTERVAL 1 MINUTE', [$digest,$email])->rowCount();
             $db->commit();
-            if ($issued && !sendLoginCode($email,$code)) {
-                query('UPDATE login_codes SET attempts=5 WHERE email=? AND digest=?', [$email,$digest]);
+            if ($issued) {
+                if (!sendLoginCode($email,$code)) {
+                    query('UPDATE login_codes SET attempts=5 WHERE email=? AND digest=?', [$email,$digest]);
+                    error_log('GoBurn OTP: envio falhou; codigo invalidado.');
+                } else {
+                    error_log('GoBurn OTP: mensagem aceita pelo SMTP.');
+                }
+            } else {
+                error_log('GoBurn OTP: reenvio bloqueado pelo intervalo minimo.');
             }
         }
     } elseif ($action === 'verify') {
@@ -57,11 +64,11 @@ page('Entrar');
 $step=isset($action)&&in_array($action,['request','verify'],true)&&!empty($valid)?2:1;
 ?>
 <div class="login-layout"><section class="login-box"><p class="kicker">Acesso do assinante</p><h2><?= $step===2?'Confira seu e-mail':'Informe seu e-mail' ?></h2>
-<p><?= $step===2?'Digite o código recebido para entrar.':'Use o mesmo endereço utilizado na assinatura.' ?></p>
+<p><?= $step===2?'Digite o código mais recente do e-mail “Seu acesso GoBurn”.':'Use o mesmo endereço utilizado na assinatura.' ?></p>
 <?php if($message): ?><p role="status"><?= h($message) ?></p><?php endif; ?>
 <?php if(!isHttps()): ?><p class="login-security" role="status">O acesso seguro ainda está em configuração. Nenhum código deve ser solicitado por HTTP.</p><a class="button btn--secondary" href="https://goburn.com.br/login.php">Abrir acesso seguro</a>
 <?php elseif($step===1): ?><form method="post"><?= csrf() ?><label>E-mail da assinatura<input type="email" name="email" autocomplete="email" required value="<?= h($email ?? '') ?>"></label><button class="btn--primary" name="action" value="request">Receber código</button></form>
 <?php else: ?><p class="login-email"><?= h($email) ?></p><form method="post"><?= csrf() ?><input type="hidden" name="email" value="<?= h($email) ?>"><label>Código recebido<input name="code" autocomplete="one-time-code" maxlength="10" required autocapitalize="none" spellcheck="false"></label><button class="btn--primary" name="action" value="verify">Entrar</button></form>
 <form method="post" class="resend-form" data-cooldown="<?= $action==='request'?60:0 ?>"><?= csrf() ?><input type="hidden" name="email" value="<?= h($email) ?>"><button class="btn--secondary" name="action" value="request">Reenviar código</button><small aria-live="polite"></small></form><a href="login.php">Usar outro e-mail</a><?php endif; ?>
-<p class="login-help">Não recebeu? Confira a pasta de spam. O código expira em dez minutos.</p></section></div>
+<p class="login-help">Não recebeu? Confira a pasta de spam. Somente o último código solicitado pelo site é válido por dez minutos. E-mails de teste SMTP não permitem acesso.</p></section></div>
 </main></body></html>
