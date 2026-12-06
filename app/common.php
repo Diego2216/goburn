@@ -147,6 +147,7 @@ function adminMenu(): array {
       'advertisers'=>['anunciantes.php','Anunciantes','target'],
       'history'=>['historico.php','Registrar contagens','chart'],
       'import'=>['importar.php','Importar CSV','upload'],
+      'integrations'=>['integracoes.php','Integrações','target'],
       'catalog'=>['painel.php','Central do assinante','grid'],
     ];
 }
