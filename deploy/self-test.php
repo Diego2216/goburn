@@ -21,6 +21,10 @@ $csv="page_id,market,observed_at,active_ads,source_label,source_url\n123,BR,2025
 $rows=parseObservations($csv);
 assertCheck(count($rows)===1 && $rows[0][3]===12,'CSV somente leitura');
 assertCheck(accessTime('2026-11-01T09:00:00.1234567Z')==='2026-11-01 09:00:00.1234567','Precisao de eventos Lastlink');
+assertCheck(accessTime('2026-11-01T06:00:00-03:00')==='2026-11-01 09:00:00.0000000','Fuso do evento Lastlink');
+applyEvent(['Event'=>'Product_Access_Started','IsTest'=>true],'test-product');
+try { applyEvent(['Event'=>'Product_Access_Started','IsTest'=>false,'Data'=>[]],'test-product'); throw new RuntimeException('Evento inválido aceito'); }
+catch(InvalidArgumentException $e) { echo "[OK] Evento inválido rejeitado sem tocar no banco\n"; }
 $message=loginEmailMessage('editor@example.invalid','012345abcd');
 assertCheck(str_contains($message,'multipart/alternative') && str_contains($message,'012345abcd'),'Modelo SMTP');
 try { loginEmailMessage("editor@example.invalid\r\nBcc: test@example.invalid",'012345abcd'); throw new RuntimeException('Cabecalho inseguro'); }
