@@ -2,7 +2,7 @@
 declare(strict_types=1);
 require __DIR__.'/_bootstrap.php';
 webSession();
-if (memberRole($_SESSION['email'] ?? '')!=='admin') { http_response_code(403); exit('Acesso restrito.'); }
+requireAdmin();
 require_once GOBURN_ROOT.'/app/member_auth.php';
 require_once GOBURN_ROOT.'/app/smtp.php';
 $issuedPassword=null;$issuedEmail='';$credentialMessage='';
@@ -28,16 +28,11 @@ if ($view==='members') {
     $having=match($status){'active'=>' HAVING MAX(active)=1','inactive'=>' HAVING MAX(active)=0',default=>''};
     $rows=query("SELECT e.email,MAX(e.active) AS active,COUNT(*) AS subscriptions,MAX(e.effective_at) AS last_event,MAX(c.email IS NOT NULL) AS has_password,MAX(c.must_change) AS must_change FROM entitlements e LEFT JOIN member_credentials c ON c.email=e.email WHERE e.email LIKE ? GROUP BY e.email $having ORDER BY last_event DESC,e.email LIMIT 51 OFFSET $offset",['%'.$q.'%'])->fetchAll(PDO::FETCH_ASSOC);
 }
-page('Gestão GoBurn');
+page('Gestão GoBurn',true);
 ?>
-<div class="intel-shell">
-<aside class="intel-nav" aria-label="Administração"><p class="kicker">Administração</p>
-<a class="<?= $view==='overview'?'current':'' ?>" <?= $view==='overview'?'aria-current="page"':'' ?> href="gestao.php">Visão geral</a><a class="<?= $view==='members'?'current':'' ?>" <?= $view==='members'?'aria-current="page"':'' ?> href="?view=members">Assinantes</a>
-<a href="admin.php">Curadoria e ofertas</a><a href="anunciantes.php">Anunciantes</a><a href="historico.php">Registrar contagens</a><a href="importar.php">Importar CSV</a><a href="painel.php">Central do assinante</a>
-<form method="post" action="login.php"><?= csrf() ?><button class="btn--ghost" name="action" value="logout">Sair</button></form></aside>
-<div class="intel-content">
+<?php workspaceStart($view); ?>
 <?php if ($view==='overview'): ?>
-<p class="kicker">Indicadores operacionais</p>
+<div class="workspace-heading"><div><p class="kicker">Operação</p><h2>Visão geral</h2><p>Curadoria, acessos e atividade editorial.</p></div><a class="button btn--primary" href="admin.php">Nova análise</a></div>
 <div class="intel-metrics">
 <?php foreach (['Assinantes com acesso ativo'=>(int)$subs['active_members'],'Assinaturas com acesso ativo'=>(int)$subs['active_subscriptions'],'Análises publicadas'=>(int)$stats['published'],'Análises em rascunho'=>(int)$stats['drafts'],'Anunciantes e páginas conhecidos'=>$advertisers,'Registros de assinatura'=>(int)$subs['subscriptions']] as $label=>$value): ?>
 <div class="intel-metric"><small><?= h($label) ?></small><strong><?= number_format($value,0,',','.') ?></strong></div><?php endforeach; ?>
@@ -51,14 +46,14 @@ page('Gestão GoBurn');
 <?php else: ?>
 <h2>Assinantes e direitos de acesso</h2><p>Gere, redefina ou envie por e-mail a senha temporária de assinantes ativos. Os direitos de acesso continuam vinculados aos eventos válidos da Lastlink. Nenhuma cobrança é executada aqui.</p>
 <?php if($credentialMessage): ?><p role="alert"><?= h($credentialMessage) ?></p><?php endif; ?>
-<?php if($issuedPassword!==null): ?><section class="intel-panel"><h3>Credencial temporária — exibida apenas agora</h3><p>Copie e envie individualmente pelo WhatsApp do assinante após verificar sua identidade. A senha expira em 48 horas e será trocada no primeiro acesso. Não envie em grupos.</p><textarea readonly rows="5" aria-label="Mensagem de acesso"><?=
+<?php if($issuedPassword!==null): ?><section class="intel-panel"><h3>Credencial temporária — exibida apenas agora</h3><p>Copie e envie individualmente pelo WhatsApp do assinante após verificar sua identidade. A senha expira em 48 horas e será trocada no primeiro acesso. Não envie em grupos.</p><textarea id="access-message" readonly rows="5" aria-label="Mensagem de acesso"><?=
 h("Bem-vindo à GoBurn!\nAcesse: https://goburn.com.br/login.php\nLogin: ".$issuedEmail."\nSenha temporária: ".$issuedPassword."\nTroque sua senha no primeiro acesso. Não compartilhe com terceiros.")
-?></textarea></section><?php endif; ?>
+?></textarea><div class="workspace-actions"><button type="button" class="btn--secondary" data-copy-target="access-message">Copiar mensagem para WhatsApp</button><span class="workspace-hint" data-copy-feedback role="status"></span></div></section><?php endif; ?>
 <form method="get" class="intel-controls"><input type="hidden" name="view" value="members"><label>Buscar e-mail<input name="q" value="<?= h($q) ?>"></label><label>Acesso<select name="status"><?php foreach(['all'=>'Todos','active'=>'Ativo','inactive'=>'Inativo'] as $key=>$label): ?><option value="<?= h($key) ?>" <?= $status===$key?'selected':'' ?>><?= h($label) ?></option><?php endforeach; ?></select></label><button class="btn--secondary">Filtrar</button></form>
-<?php if (!$rows): ?><p>Nenhum assinante encontrado.</p><?php else: ?>
+<?php if (!$rows): workspaceEmpty('Nenhum assinante encontrado','Os acessos liberados pela Lastlink aparecerão aqui. Ajuste os filtros para consultar registros existentes.'); else: ?>
 <div class="intel-table"><table><thead><tr><th>E-mail</th><th>Acesso</th><th>Assinaturas registradas</th><th>Último evento (Brasília)</th><th>Credencial</th></tr></thead><tbody>
-<?php foreach(array_slice($rows,0,50) as $row): ?><tr><td><?= h($row['email']) ?></td><td><?= (int)$row['active']===1?'Ativo':'Inativo' ?></td><td><?= (int)$row['subscriptions'] ?></td><td><?= h(localDate($row['last_event'])) ?></td><td><?php if((int)$row['active']===1 && memberRole($row['email'])==='member'): ?><span><?= !$row['has_password']?'Sem senha':($row['must_change']?'Temporária':'Configurada') ?></span><form method="post" action="gestao.php?view=members"><?= csrf() ?><input type="hidden" name="email" value="<?= h($row['email']) ?>"><button class="btn--secondary" name="action" value="issue_password"><?= $row['has_password']?'Redefinir senha':'Gerar senha' ?></button> <button class="btn--secondary" name="action" value="email_password">Gerar e enviar por e-mail</button></form><?php else: ?>Indisponível<?php endif; ?></td></tr><?php endforeach; ?>
+<?php foreach(array_slice($rows,0,50) as $row): ?><tr><td><?= h($row['email']) ?></td><td><span class="workspace-status <?= (int)$row['active']===1?'is-active':'' ?>"><?= (int)$row['active']===1?'Ativo':'Inativo' ?></span></td><td><?= (int)$row['subscriptions'] ?></td><td><?= h(localDate($row['last_event'])) ?></td><td><?php if((int)$row['active']===1 && memberRole($row['email'])==='member'): ?><span><?= !$row['has_password']?'Sem senha':($row['must_change']?'Temporária':'Configurada') ?></span><form method="post" class="credential-actions" data-confirm="<?= $row['has_password']?'Gerar uma nova senha invalida a anterior e encerra as sessões do assinante. Continuar?':'' ?>" action="gestao.php?view=members"><?= csrf() ?><input type="hidden" name="email" value="<?= h($row['email']) ?>"><button class="btn--secondary" name="action" value="issue_password"><?= $row['has_password']?'Redefinir senha':'Gerar senha' ?></button> <button class="btn--secondary" name="action" value="email_password">Gerar e enviar por e-mail</button></form><?php else: ?>Indisponível<?php endif; ?></td></tr><?php endforeach; ?>
 </tbody></table></div><?php endif; ?>
 <nav class="intel-pages" aria-label="Paginação"><?php $params=['view'=>'members','q'=>$q,'status'=>$status];if($offset>0)echo '<a href="?'.h(http_build_query($params+['p'=>intdiv($offset,50)-1])).'">Anterior</a>';if(count($rows)>50)echo '<a href="?'.h(http_build_query($params+['p'=>intdiv($offset,50)+1])).'">Próxima</a>'; ?></nav>
 <?php endif; ?>
-</div></div></main></body></html>
+<?php workspaceEnd(); ?></main></body></html>

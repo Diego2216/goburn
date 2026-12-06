@@ -53,10 +53,10 @@ $rows = $view==='profile' ? [] : query("SELECT a.id,a.title,LEFT(a.editorial_tex
 $niches=query("SELECT DISTINCT niche FROM analyses WHERE published_at<=UTC_TIMESTAMP() AND niche<>'' ORDER BY niche LIMIT 200")->fetchAll(PDO::FETCH_COLUMN);
 $offerMarkets=query("SELECT DISTINCT offer_market FROM analyses WHERE published_at<=UTC_TIMESTAMP() AND offer_market<>'' ORDER BY offer_market")->fetchAll(PDO::FETCH_COLUMN);
 function navUrl(string $view,string $market): string {return '?'.http_build_query(['view'=>$view,'market'=>$market]);}
-page('Central de inteligência');
+page('Central de inteligência',true);
 ?>
-<div class="intel-shell">
-<nav class="intel-nav" aria-label="Navegação do assinante">
+<div class="intel-shell workspace-shell">
+<nav class="intel-nav workspace-nav subscriber-nav" aria-label="Navegação do assinante">
 <p class="kicker">Área do assinante</p>
 <a class="<?= $view==='dashboard'?'current':'' ?>" <?= $view==='dashboard'?'aria-current="page"':'' ?> href="<?= h(navUrl('dashboard',$market)) ?>">Descobrir</a>
 <a class="<?= $view==='daily'?'current':'' ?>" <?= $view==='daily'?'aria-current="page"':'' ?> href="<?= h(navUrl('daily',$market)) ?>">Hoje</a>
@@ -66,7 +66,7 @@ page('Central de inteligência');
 <?php if ($role==='admin'): ?><a href="gestao.php">Gestão</a><a href="admin.php">Administrar análises</a><a href="anunciantes.php">Anunciantes</a><a href="historico.php">Registrar contagem</a><?php endif; ?>
 <form method="post" action="login.php"><?= csrf() ?><button class="btn--ghost" name="action" value="logout">Sair</button></form>
 </nav>
-<div class="intel-content">
+<div class="intel-content workspace-content">
 <?php if ($view==='profile'): ?>
 <section class="intel-panel"><p class="kicker">Minha conta</p><h2><?= h($_SESSION['email']) ?></h2><p><?= $role==='admin'?'Perfil de administrador':'Acesso de assinante ativo' ?></p><p>O acesso é validado a cada consulta. A cobrança e a renovação são administradas pela plataforma de pagamento.</p><?= motionControl() ?></section>
 <?php else: ?>
@@ -85,12 +85,23 @@ page('Central de inteligência');
 <details class="advanced-filters" <?= ($niche||$offerMarket||$language||$funnel||$product)?'open':'' ?>><summary>Filtros avançados<?= ($niche||$offerMarket||$language||$funnel||$product)?' · ativos':'' ?></summary><div class="filter-fields"><label>Nicho<select name="niche"><option value="">Todos</option><?php foreach (array_unique(array_merge($niches,$niche!==''?[$niche]:[])) as $n): ?><option value="<?= h($n) ?>" <?= $n===$niche?'selected':'' ?>><?= h($n) ?></option><?php endforeach; ?></select></label>
 <label>País da oferta<select name="offer_market"><option value="">Todos</option><?php foreach (array_unique(array_merge($offerMarkets,$offerMarket!==''?[$offerMarket]:[])) as $m): ?><option value="<?= h($m) ?>" <?= $m===$offerMarket?'selected':'' ?>><?= h($m) ?></option><?php endforeach; ?></select></label>
 <?php foreach (['language'=>['Idioma',languageCodes(),$language],'funnel'=>['Estrutura',funnelTypes(),$funnel],'product'=>['Produto',productTypes(),$product]] as $key=>[$label,$options,$selected]): ?><label><?= h($label) ?><select name="<?= h($key) ?>"><?php foreach ($options as $value=>$caption): ?><option value="<?= h($value) ?>" <?= $value===$selected?'selected':'' ?>><?= h($value===''?'Todos':$caption) ?></option><?php endforeach; ?></select></label><?php endforeach; ?>
-</div></details><button class="btn--secondary">Aplicar filtros</button><a href="<?= h(navUrl($view,$market)) ?>">Limpar filtros</a>
+</div></details><button class="btn--secondary">Aplicar filtros</button><a class="filter-reset" href="<?= h(navUrl($view,$market)) ?>">Limpar filtros</a>
 </form>
 <div class="intel-grid intel-list">
-<?php if (!$rows): ?><p>Nenhuma análise encontrada. <a href="painel.php">Limpar filtros e explorar análises</a>.</p><?php endif;
+<?php if (!$rows):
+    $filtered=$search!==''||$niche!==''||$offerMarket!==''||$language!==''||$funnel!==''||$product!=='';
+    [$emptyTitle,$emptyText]=match($view){
+       'favorites'=>['Seus favoritos aparecerão aqui','Salve análises no catálogo para consultar mais tarde.'],
+       'daily'=>['Nenhuma publicação de hoje','Explore as análises disponíveis no catálogo.'],
+       'radar'=>['Nenhuma variação comparável','O radar precisa de pelo menos duas observações da mesma fonte e mercado.'],
+       default=>$filtered?['Nenhum resultado para os filtros','Tente outro termo ou remova os filtros.']:['Curadoria em preparação','As análises publicadas serão exibidas aqui, sempre com fontes identificadas.'],
+    };
+    workspaceEmpty($emptyTitle,$emptyText,'painel.php','Explorar catálogo');
+    if($role==='admin' && $view==='dashboard' && !$filtered)echo '<p class="workspace-hint"><a href="admin.php">Cadastrar uma análise na gestão</a></p>';
+endif;
 foreach (array_slice($rows,0,20) as $row): ?>
-<section class="intel-card">
+<section class="intel-card catalog-card">
+<?php if($row['has_preview']): ?><a class="catalog-preview" href="analise.php?<?= h(http_build_query(['id'=>(int)$row['id'],'market'=>$market])) ?>"><img loading="lazy" decoding="async" src="midia.php?id=<?= (int)$row['id'] ?>" alt="Prévia autorizada da análise <?= h($row['title']) ?>"></a><?php endif; ?>
 <div class="intel-card-top"><small><?= h(localDate($row['published_at'],'d/m/Y')) ?></small><span><?= h($market) ?></span></div>
 <h2><a href="analise.php?<?= h(http_build_query(['id'=>(int)$row['id'],'market'=>$market])) ?>"><?= h($row['title']) ?></a></h2>
 <?php if ($row['display_name']): ?><p class="intel-advertiser"><?= h($row['display_name']) ?></p><?php endif; ?>

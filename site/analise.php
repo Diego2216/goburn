@@ -10,10 +10,10 @@ $row=query("SELECT a.*,ad.display_name,cp.analysis_id AS has_preview,cp.source_u
 if(!$row){http_response_code(404);exit('Análise indisponível.');}
 $market=strtoupper(trim((string)($_GET['market'] ?? 'BR')));
 if(!preg_match('/^[A-Z]{2,3}$/D',$market))$market='BR';
-page($row['title']);
+page($row['title'],true);
 ?>
 <nav aria-label="Navegação da análise"><a href="painel.php">Voltar a Descobrir</a><?php if($row['page_id']): ?><a href="historico.php?<?= h(http_build_query(['page'=>$row['page_id'],'market'=>$market])) ?>">Histórico</a><?php endif; ?></nav>
-<article class="reading-pane">
+<article class="reading-pane workspace-reading">
 <p class="intel-note"><?= h(localDate($row['published_at'])) ?> · Brasília<?= $row['display_name']?' · '.h($row['display_name']):'' ?></p>
 <div class="intel-tags"><?php foreach([$row['niche'],languageCodes()[$row['language_code']] ?? '',$row['offer_market'],funnelTypes()[$row['funnel_type']] ?? '',productTypes()[$row['product_type']] ?? ''] as $tag): if($tag!==''&&$tag!=='Não classificado'): ?><span><?= h($tag) ?></span><?php endif; endforeach; ?></div>
 <?php if($row['has_preview']): ?><figure class="creative-figure"><img class="creative-preview" src="midia.php?id=<?= $id ?>" alt="Prévia autorizada do anúncio" loading="lazy"><figcaption><a href="<?= h($row['preview_source']) ?>" target="_blank" rel="noopener noreferrer">Fonte da imagem ↗</a></figcaption></figure><?php endif; ?>
