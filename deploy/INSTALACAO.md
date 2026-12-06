@@ -14,7 +14,7 @@ O pacote contém site/, goburn-private/, sql/ e documentação.
 - Se o FTP não permite gravar fora de public_html, interrompa a instalação e solicite um diretório privado acessível ao PHP. Não improvise com credenciais públicas.
  
 ## 3. Banco
-- Importe 001_initial.sql, 002_access.sql, 003_analysis_page.sql e 004_intelligence.sql nessa ordem via phpMyAdmin em um banco novo. Em banco já existente, faça backup e aplique somente migrações ainda não executadas. Não execute scripts duas vezes.
+- Importe 001_initial.sql, 002_access.sql, 003_analysis_page.sql, 004_intelligence.sql e 005_creatives.sql nessa ordem via phpMyAdmin em um banco novo. Em banco já existente, faça backup e aplique somente migrações ainda não executadas. Não execute scripts duas vezes.
 - Na pasta privada config/, copie database.example.php para database.php. Preencha DSN (host MySQL do painel, nome do banco, charset utf8mb4), usuário e senha.
 - A conta da aplicação deve ter somente permissões de leitura e escrita necessárias; use uma conta separada para migrações se disponível.
  
@@ -38,3 +38,6 @@ No checkout do repositório: python3 deploy/build_ftp.py. O resultado é dist/go
 
 ## Atualização da central de inteligência
 Em uma instalação que já recebeu 001–003, faça backup, importe somente 004_intelligence.sql em homologação e teste antes de substituir os PHP e CSS. Nunca repita as migrações antigas. Favoritos são privados por e-mail autenticado, classificações são editoriais e o radar compara contagens manuais do mesmo mercado. Nenhum dado é inventado.
+
+## Prévia de criativos
+Após 004, aplique 005_creatives.sql antes de atualizar os novos PHP. O servidor precisa de Fileinfo e aceitar uploads de 512 KB. As imagens ficam no banco e são servidas por um endpoint autenticado; rascunhos ficam restritos ao editor. Nunca publique imagens sem direitos de reprodução. Faça backup do banco considerando o volume de imagens. Não reimporte migrações já aplicadas.

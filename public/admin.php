@@ -52,6 +52,7 @@ page('Editar curadoria');
 <label>Visibilidade<select name="visibility"><option value="subscriber">Assinantes</option><option value="public" <?= $row['visibility']==='public'?'selected':'' ?>>Amostra pública</option></select></label>
 <button name="action" value="draft">Salvar como rascunho</button> <button name="action" value="publish">Publicar</button>
 </form>
+<?php if($id): ?><p><a class="button" href="criativos.php?id=<?= $id ?>">Gerenciar prévia autorizada</a></p><?php endif; ?>
 <h2>Análises cadastradas</h2><ul>
 <?php foreach (query('SELECT id,title,published_at FROM analyses ORDER BY id DESC') as $item): ?>
 <li><a href="?id=<?= (int)$item['id'] ?>"><?= h($item['title']) ?></a> · <?= $item['published_at']?'Publicada':'Rascunho' ?></li>

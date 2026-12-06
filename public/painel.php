@@ -44,9 +44,9 @@ foreach (['a.niche'=>$niche,'a.language_code'=>$language,'a.funnel_type'=>$funne
 if ($view==='favorites') $where.=' AND fav.analysis_id IS NOT NULL';
 $previous="(SELECT prev.active_ads FROM observations prev WHERE prev.page_id=o.page_id AND prev.market=o.market AND prev.observed_at<o.observed_at ORDER BY prev.observed_at DESC LIMIT 1)";
 if ($view==='radar') $where.=" AND o.active_ads>$previous";
-$rows = $view==='profile' ? [] : query("SELECT a.id,a.title,a.editorial_text,a.source_url,a.page_id,a.published_at,a.niche,a.language_code,a.offer_market,a.funnel_type,a.product_type,ad.display_name,o.active_ads,o.observed_at,fav.analysis_id AS favorite,
+$rows = $view==='profile' ? [] : query("SELECT a.id,a.title,a.editorial_text,a.source_url,a.page_id,a.published_at,a.niche,a.language_code,a.offer_market,a.funnel_type,a.product_type,ad.display_name,o.active_ads,o.observed_at,fav.analysis_id AS favorite,cp.analysis_id AS has_preview,cp.source_url AS preview_source,
     $previous AS previous_count
-    FROM analyses a LEFT JOIN advertisers ad ON ad.page_id=a.page_id LEFT JOIN favorites fav ON fav.analysis_id=a.id AND fav.email=? $latest WHERE $where
+    FROM analyses a LEFT JOIN advertisers ad ON ad.page_id=a.page_id LEFT JOIN favorites fav ON fav.analysis_id=a.id AND fav.email=? LEFT JOIN creative_previews cp ON cp.analysis_id=a.id $latest WHERE $where
     ORDER BY $order LIMIT 21 OFFSET $offset",$params)->fetchAll(PDO::FETCH_ASSOC);
 $niches=query("SELECT DISTINCT niche FROM analyses WHERE published_at<=UTC_TIMESTAMP() AND niche<>'' ORDER BY niche LIMIT 200")->fetchAll(PDO::FETCH_COLUMN);
 $offerMarkets=query("SELECT DISTINCT offer_market FROM analyses WHERE published_at<=UTC_TIMESTAMP() AND offer_market<>'' ORDER BY offer_market")->fetchAll(PDO::FETCH_COLUMN);
@@ -99,6 +99,7 @@ foreach (array_slice($rows,0,20) as $row): ?>
 <?php if ($row['previous_count']!==null && $row['active_ads']!==null): $delta=(int)$row['active_ads']-(int)$row['previous_count']; ?><small class="<?= $delta>0?'intel-up':($delta<0?'intel-down':'') ?>"><?= $delta>0?'+':'' ?><?= $delta ?> desde o registro anterior</small><?php endif; ?></div>
 <small><?= h($row['observed_at'] ?? 'Sem contagem neste mercado') ?><?= $row['observed_at']?' UTC':'' ?></small>
 <?php endif; ?>
+<?php if($row['has_preview']): ?><figure class="creative-figure"><img class="creative-preview" src="midia.php?id=<?= (int)$row['id'] ?>" alt="Prévia autorizada do criativo" loading="lazy"><figcaption><a href="<?= h($row['preview_source']) ?>" target="_blank" rel="noopener noreferrer">Fonte da imagem ↗</a></figcaption></figure><?php endif; ?>
 <p class="analysis"><?= h($row['editorial_text']) ?></p>
 <div class="intel-actions">
 <?php if (parse_url($row['source_url'],PHP_URL_SCHEME)==='https'): ?><a href="<?= h($row['source_url']) ?>" target="_blank" rel="noopener noreferrer">Consultar fonte ↗</a><?php endif; ?>

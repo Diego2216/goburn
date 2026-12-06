@@ -36,12 +36,17 @@ if (is_file($configPath)) {
 <canvas class="terrain" aria-hidden="true"></canvas>
 <div class="hero-copy">
 <p class="kicker">Inteligência de anúncios</p>
-<h1>Por dentro<br>do <em>anúncio.</em></h1>
-<p class="intro">Descubra como uma oferta chama atenção, apresenta o produto e convida à compra.</p>
+<h1>Encontre sinais.<br><em>Analise ofertas.</em></h1>
+<p class="intro">Uma central para pesquisar anúncios, acompanhar sua atividade e entender estratégias de venda antes de tomar decisões de tráfego.</p>
 <a class="button" href="#amostra">Explorar a curadoria <span aria-hidden="true">↓</span></a>
 </div>
 <div class="mark-stage" aria-hidden="true"><i></i><img src="assets/goburn.webp" alt="" width="720" height="720" fetchpriority="high"></div>
 </div>
+<section class="landing-benefits" aria-labelledby="benefits"><p class="kicker">Seu processo de pesquisa</p><h2 id="benefits">Menos dispersão. Mais contexto.</h2><div class="landing-grid">
+<article class="panel"><small>01 / CURADORIA</small><h3>Entenda a oferta</h3><p>Análises editoriais com links para as fontes originais e classificação por nicho, idioma e estrutura de venda.</p></article>
+<article class="panel"><small>02 / RADAR</small><h3>Acompanhe atividade</h3><p>Compare contagens observadas no mesmo mercado e consulte históricos. Atividade de anúncios não é prova de vendas.</p></article>
+<article class="panel"><small>03 / ORGANIZAÇÃO</small><h3>Construa sua seleção</h3><p>Use filtros e favoritos para voltar às análises que fazem sentido para sua estratégia.</p></article>
+</div></section>
 <div class="cards">
 <section class="panel" id="amostra" aria-labelledby="sample">
 <h2 id="sample">Amostra da curadoria</h2>
@@ -60,9 +65,13 @@ if (is_file($configPath)) {
 <section class="panel"><h2>Assinatura GoBurn</h2><p>Acesse o catálogo de análises e consulte o anúncio original de cada oferta.</p>
 <?php $offer = settings();
 if (!$unavailable && $offer['sales_enabled'] === true && is_file($configPath) && checkoutReady($offer)): ?>
-<a href="<?= h($offer['checkout_url']) ?>">Assinar · <?= h($offer['plan_label']) ?></a>
+<a class="button" href="<?= h($offer['checkout_url']) ?>">Assinar · <?= h($offer['plan_label']) ?></a>
 <?php else: ?><p>Inscrições em preparação.</p><?php endif; ?></section>
-</div></main>
+</div><section class="landing-benefits landing-faq"><h2>Perguntas frequentes</h2>
+<details><summary>A GoBurn garante vendas?</summary><p>Não. A plataforma organiza análises e observações para apoiar pesquisa. Resultados dependem de diversos fatores.</p></details>
+<details><summary>As contagens são em tempo real?</summary><p>Não. Cada contagem tem uma data de observação. A cobertura depende das fontes consultadas e da rotina editorial.</p></details>
+<details><summary>Como funciona o acesso?</summary><p>Após a liberação da assinatura, use o e-mail registrado na compra para receber um código de acesso.</p></details></section>
+<footer class="landing-footer">GoBurn · Inteligência de anúncios <a href="login.php">Área do assinante</a></footer></main>
 <script src="assets/terrain.js" defer></script>
 </body>
 </html>

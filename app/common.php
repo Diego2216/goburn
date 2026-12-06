@@ -63,7 +63,13 @@ function webSession(): void
 {
     ini_set('session.use_strict_mode', '1');
     session_set_cookie_params(['httponly'=>true, 'secure'=>true, 'samesite'=>'Lax', 'path'=>'/']);
+    session_name('GOBURNSESSID');
     session_start();
+    if (isset($_SESSION['email']) && time()-(int)($_SESSION['last_seen'] ?? 0)>7200) {
+        $_SESSION=[];
+        session_regenerate_id(true);
+    }
+    if (isset($_SESSION['email'])) $_SESSION['last_seen']=time();
     header('Cache-Control: no-store');
     $_SESSION['csrf'] ??= bin2hex(random_bytes(32));
     if ($_SERVER['REQUEST_METHOD'] === 'POST' && !hash_equals($_SESSION['csrf'], (string)($_POST['csrf'] ?? ''))) {

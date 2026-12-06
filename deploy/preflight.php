@@ -10,6 +10,7 @@ function check(bool $ok, string $label): void {
 }
 check(PHP_VERSION_ID >= 80300, 'PHP 8.3 ou superior');
 check(extension_loaded('pdo_mysql'), 'PDO MySQL');
+check(extension_loaded('fileinfo'), 'Fileinfo para validação de imagens');
 check(is_file($root.'/config/database.php'), 'Configuração privada do banco');
 check(is_file($root.'/config/service.php'), 'Configuração privada do serviço');
 if (is_file($root.'/app/common.php')) {
@@ -24,7 +25,8 @@ if (is_file($root.'/app/common.php')) {
                   'entitlements'=>'subscription_id,email,active,effective_at',
                   'login_codes'=>'email,digest,issued_at,attempts',
                   'advertisers'=>'page_id,display_name,updated_at',
-                  'favorites'=>'email,analysis_id,created_at'] as $table=>$cols) {
+                  'favorites'=>'email,analysis_id,created_at',
+                  'creative_previews'=>'analysis_id,mime_type,image_data,source_url,rights_note,updated_at'] as $table=>$cols) {
             try { database()->query("SELECT $cols FROM $table LIMIT 0"); check(true, 'Tabela '.$table); }
             catch (Throwable $e) { check(false, 'Tabela '.$table); }
         }

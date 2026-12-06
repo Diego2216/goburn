@@ -33,3 +33,5 @@ Consulte [deploy/INSTALACAO.md](deploy/INSTALACAO.md). Gere o pacote com `python
 A migração 004_intelligence.sql adiciona cadastro de anunciantes, classificação editorial e favoritos privados. Aplique após 003; em instalações existentes, faça backup e importe somente a migração pendente. O radar classifica aumentos entre observações do mesmo mercado, não vendas. Consulte deploy/INSTALACAO.md.
 
 O administrativo inclui `gestao.php`: indicadores operacionais, consulta paginada de assinantes ativos e inativos e atalhos para a curadoria. Não há receita fictícia nem alteração manual do direito de acesso.
+
+A migração 005_creatives.sql habilita uma prévia autorizada por análise, com fonte e registro de licença. Imagens são armazenadas privadamente no banco (máximo 512 KB) e não há coleta nem cópia automática de criativos externos.

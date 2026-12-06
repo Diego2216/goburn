@@ -47,6 +47,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($success && memberRole($email)) {
                 session_regenerate_id(true);
                 $_SESSION['email'] = $email;
+                $_SESSION['last_seen'] = time();
                 $_SESSION['csrf'] = bin2hex(random_bytes(32));
                 go('painel.php');
             }
