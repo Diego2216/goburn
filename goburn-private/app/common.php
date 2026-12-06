@@ -80,6 +80,12 @@ function webSession(): void
         $_SESSION=[];
         session_regenerate_id(true);
     }
+    if (isset($_SESSION['email']) && memberRole($_SESSION['email'])!=='admin') {
+        require_once __DIR__.'/member_auth.php';
+        if (!memberSessionValid($_SESSION['email'],(string)($_SESSION['credential_version']??''))) {
+            $_SESSION=[];session_regenerate_id(true);
+        }
+    }
     if (isset($_SESSION['email'])) $_SESSION['last_seen']=time();
     header('Cache-Control: no-store');
     $_SESSION['csrf'] ??= bin2hex(random_bytes(32));
@@ -116,7 +122,7 @@ function assetUrl(string $relative): string
 
 function brandHeader(): void
 {
-    echo '<a class="skip-link" href="#conteudo">Pular para o conteúdo</a><header class="top"><a class="brand" href="./" aria-label="GoBurn, início"><img src="'.assetUrl('assets/goburn.webp').'" alt="" width="38" height="38">GoBurn</a><nav aria-label="Principal"><a class="section-link" href="./#metodo">Como funciona</a><a class="section-link" href="./#amostra">Amostra</a><a class="section-link" href="./#perguntas">Perguntas</a><a class="access-link" href="'.(isset($_SESSION['email'])?'painel.php':'login.php').'">'.(isset($_SESSION['email'])?'Minha conta':'Entrar').'</a></nav></header>';
+    echo '<a class="skip-link" href="#conteudo">Pular para o conteúdo</a><header class="top"><a class="brand" href="./" aria-label="GoBurn, início"><img src="'.assetUrl('assets/goburn.webp').'" alt="" width="38" height="38">GoBurn</a><nav aria-label="Principal"><a class="section-link" href="./#metodo">Como funciona</a><a class="section-link" href="./#amostra">Amostra</a><a class="section-link" href="./#perguntas">Perguntas</a><a class="access-link" href="'.(isset($_SESSION['email'])?'painel.php':'login.php').'">'.(isset($_SESSION['email'])?'Minha conta':'Login') .'</a>'.(!isset($_SESSION['email'])?'<a class="access-link" href="admin-login.php">Entrar na gestão</a>':'').'</nav></header>';
 }
 
 function page(string $title): void
