@@ -12,7 +12,7 @@ def add(source, destination):
     if not path.is_file() or path.is_symlink():
         raise RuntimeError("Missing or unsafe file: " + source)
     entries[destination] = path.read_bytes()
-for name in ["index.php","login.php","painel.php","admin.php","historico.php","anunciantes.php","gestao.php","criativos.php","midia.php","importar.php","lastlink.php","_bootstrap.php",".htaccess",".user.ini","assets/site.css","assets/motion.css","assets/motion.js","assets/terrain.js","assets/goburn.webp","assets/fonts/Oxanium.ttf","assets/fonts/OFL.txt"]:
+for name in ["index.php","login.php","painel.php","admin.php","historico.php","anunciantes.php","gestao.php","criativos.php","midia.php","importar.php","lastlink.php","_bootstrap.php",".htaccess",".user.ini","assets/tokens.css","assets/site.css","assets/ui.js","assets/motion.css","assets/motion.js","assets/terrain.js","assets/goburn.webp","assets/fonts/Oxanium.ttf","assets/fonts/OFL.txt"]:
     add("public/"+name, "site/"+name)
 for name in ["app/common.php","app/lastlink.php","app/intelligence.php","app/creatives.php","app/import_observations.php","config/database.example.php","config/service.example.php"]:
     add(name,"goburn-private/"+name)

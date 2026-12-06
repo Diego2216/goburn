@@ -55,9 +55,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 page('Entrar');
-echo '<div class="motion-login motion-scene" data-network="login"><div class="motion-login-copy"><p class="kicker">GoBurn / acesso seguro</p><h2>Inteligência conectada.</h2><p>Entre com o e-mail da assinatura.</p></div></div>';
-if ($message) echo '<p role="status">'.h($message).'</p>';
+$step=isset($action)&&in_array($action,['request','verify'],true)&&!empty($valid)?2:1;
 ?>
-<form method="post"><?= csrf() ?><label>E-mail da assinatura<input type="email" name="email" autocomplete="email" required></label><button name="action" value="request">Receber código por e-mail</button></form>
-<form method="post"><?= csrf() ?><label>E-mail<input type="email" name="email" value="<?= h($email ?? '') ?>" required></label><label>Código recebido<input name="code" autocomplete="one-time-code" maxlength="10" required></label><button name="action" value="verify">Entrar</button></form>
+<div class="login-layout"><section class="login-box"><p class="kicker">Acesso do assinante</p><h2><?= $step===2?'Confira seu e-mail':'Informe seu e-mail' ?></h2>
+<p><?= $step===2?'Digite o código recebido para entrar.':'Use o mesmo endereço utilizado na assinatura.' ?></p>
+<?php if($message): ?><p role="status"><?= h($message) ?></p><?php endif; ?>
+<?php if($step===1): ?><form method="post"><?= csrf() ?><label>E-mail da assinatura<input type="email" name="email" autocomplete="email" required value="<?= h($email ?? '') ?>"></label><button class="btn--primary" name="action" value="request">Receber código</button></form>
+<?php else: ?><p class="login-email"><?= h($email) ?></p><form method="post"><?= csrf() ?><input type="hidden" name="email" value="<?= h($email) ?>"><label>Código recebido<input name="code" autocomplete="one-time-code" maxlength="10" required autocapitalize="none" spellcheck="false"></label><button class="btn--primary" name="action" value="verify">Entrar</button></form>
+<form method="post" class="resend-form" data-cooldown="<?= $action==='request'?60:0 ?>"><?= csrf() ?><input type="hidden" name="email" value="<?= h($email) ?>"><button class="btn--secondary" name="action" value="request">Reenviar código</button><small aria-live="polite"></small></form><a href="login.php">Usar outro e-mail</a><?php endif; ?>
+<p class="login-help">Não recebeu? Confira a pasta de spam. O código expira em dez minutos.</p></section></div>
 </main></body></html>

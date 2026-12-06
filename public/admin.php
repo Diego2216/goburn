@@ -36,12 +36,12 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
 }
 page('Editar curadoria');
 ?>
-<nav><a href="gestao.php">Gestão</a> · <a href="painel.php">Catálogo</a> · <a href="admin.php">Nova análise</a> · <a href="historico.php">Registrar contagem</a> · <a href="anunciantes.php">Anunciantes</a></nav>
+<nav aria-label="Navegação da página"><a href="gestao.php">Gestão</a> · <a href="painel.php">Catálogo</a> · <a href="admin.php">Nova análise</a> · <a href="historico.php">Registrar contagem</a> · <a href="anunciantes.php">Anunciantes</a></nav>
 <?php if ($error): ?><p role="alert"><?= h($error) ?></p><?php elseif (isset($_GET['saved'])): ?><p role="status">Análise salva.</p><?php endif; ?>
 <form method="post"><?= csrf() ?>
 <label>Título<input name="title" maxlength="200" required value="<?= h($row['title']) ?>"></label>
 <label>Link da fonte<input name="source_url" type="url" required value="<?= h($row['source_url']) ?>"></label>
-<label>ID da página anunciante (opcional)<input name="page_id" inputmode="numeric" pattern="[0-9]{1,64}" value="<?= h($row['page_id'] ?? '') ?>"></label>
+<label>ID da página anunciante (opcional — identificador numérico da biblioteca de anúncios)<input name="page_id" inputmode="numeric" pattern="[0-9]{1,64}" value="<?= h($row['page_id'] ?? '') ?>"></label>
 <div class="intel-meta-form">
 <label>Nicho<input name="niche" maxlength="80" value="<?= h($row['niche']) ?>" placeholder="Ex.: educação"></label>
 <label>Mercado da oferta<input name="offer_market" maxlength="3" pattern="[A-Za-z]{2,3}" value="<?= h($row['offer_market']) ?>" placeholder="BR, US"></label>
@@ -50,7 +50,7 @@ page('Editar curadoria');
 <?php endforeach; ?></div>
 <label>Análise<textarea name="editorial_text" rows="8" required><?= h($row['editorial_text']) ?></textarea></label>
 <label>Visibilidade<select name="visibility"><option value="subscriber">Assinantes</option><option value="public" <?= $row['visibility']==='public'?'selected':'' ?>>Amostra pública</option></select></label>
-<button name="action" value="draft">Salvar como rascunho</button> <button name="action" value="publish">Publicar</button>
+<button class="btn--secondary" name="action" value="draft">Salvar como rascunho</button> <button class="btn--primary" name="action" value="publish">Publicar</button>
 </form>
 <?php if($id): ?><p><a class="button" href="criativos.php?id=<?= $id ?>">Gerenciar prévia autorizada</a></p><?php endif; ?>
 <h2>Análises cadastradas</h2><ul>

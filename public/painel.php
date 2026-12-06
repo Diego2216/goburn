@@ -32,18 +32,19 @@ $after = min(1000000,max(0,(int)($_GET['p'] ?? 0)));
 $offset = $after*20;
 $latest = "LEFT JOIN observations o ON o.page_id=a.page_id AND o.market=? AND o.observed_at=(SELECT MAX(o2.observed_at) FROM observations o2 WHERE o2.page_id=a.page_id AND o2.market=o.market AND o2.observed_at<=UTC_TIMESTAMP())";
 $stats = query("SELECT COUNT(DISTINCT a.page_id) AS pages, COUNT(DISTINCT CASE WHEN o.active_ads IS NOT NULL THEN a.page_id END) AS measured, MAX(o.observed_at) AS last_checked FROM analyses a $latest WHERE a.published_at<=UTC_TIMESTAMP()",[$market])->fetch(PDO::FETCH_ASSOC);
-$total = query("SELECT SUM(t.active_ads) FROM (SELECT DISTINCT a.page_id,o.active_ads FROM analyses a $latest WHERE a.published_at<=UTC_TIMESTAMP() AND o.active_ads IS NOT NULL) t",[$market])->fetchColumn();
+$week = (int)query("SELECT COUNT(*) FROM analyses WHERE published_at<=UTC_TIMESTAMP() AND published_at>=UTC_TIMESTAMP()-INTERVAL 7 DAY")->fetchColumn();
+$todayStart=(new DateTimeImmutable('today',new DateTimeZone('America/Sao_Paulo')))->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s');
 if ($view==='radar') $sort='growth';
 $order = match($sort) {'growth'=>'growth_delta DESC,a.id DESC','count'=>'o.active_ads IS NULL,o.active_ads DESC,a.published_at DESC,a.id DESC','name'=>'a.title ASC,a.id DESC',default=>'a.published_at DESC,a.id DESC'};
-$daily = $view==='daily' ? ' AND a.published_at>=UTC_DATE()' : '';
+$daily = $view==='daily' ? ' AND a.published_at>=?' : '';
 $where="a.published_at<=UTC_TIMESTAMP() $daily AND (a.title LIKE ? OR a.editorial_text LIKE ? OR a.page_id LIKE ? OR ad.display_name LIKE ?)";
-$params=[$email,$market,'%'.$search.'%','%'.$search.'%','%'.$search.'%','%'.$search.'%'];
+$params=[$email,$market,...($view==='daily'?[$todayStart]:[]),'%'.$search.'%','%'.$search.'%','%'.$search.'%','%'.$search.'%'];
 foreach (['a.niche'=>$niche,'a.language_code'=>$language,'a.funnel_type'=>$funnel,'a.product_type'=>$product,'a.offer_market'=>$offerMarket] as $column=>$value) {
     if ($value!=='') { $where.=" AND $column=?"; $params[]=$value; }
 }
 if ($view==='favorites') $where.=' AND fav.analysis_id IS NOT NULL';
 $previous="(SELECT prev.active_ads FROM observations prev WHERE prev.page_id=o.page_id AND prev.market=o.market AND BINARY prev.source_label=BINARY o.source_label AND (BINARY prev.source_url <=> BINARY o.source_url) AND prev.observed_at<o.observed_at ORDER BY prev.observed_at DESC LIMIT 1)";
-if ($view==='radar') $where.=" AND o.active_ads>$previous";
+if ($view==='radar') $where.=" AND $previous IS NOT NULL AND o.active_ads<>$previous";
 $rows = $view==='profile' ? [] : query("SELECT a.id,a.title,a.editorial_text,a.source_url,a.page_id,a.published_at,a.niche,a.language_code,a.offer_market,a.funnel_type,a.product_type,ad.display_name,o.active_ads,o.observed_at,o.source_label,fav.analysis_id AS favorite,cp.analysis_id AS has_preview,cp.source_url AS preview_source,
     $previous AS previous_count,CAST(o.active_ads AS SIGNED)-CAST($previous AS SIGNED) AS growth_delta
     FROM analyses a LEFT JOIN advertisers ad ON ad.page_id=a.page_id LEFT JOIN favorites fav ON fav.analysis_id=a.id AND fav.email=? LEFT JOIN creative_previews cp ON cp.analysis_id=a.id $latest WHERE $where
@@ -54,61 +55,60 @@ function navUrl(string $view,string $market): string {return '?'.http_build_quer
 page('Central de inteligência');
 ?>
 <div class="intel-shell">
-<aside class="intel-nav" aria-label="Navegação da central">
-<p class="kicker">GoBurn / Monitor</p>
-<a class="<?= $view==='dashboard'?'current':'' ?>" href="<?= h(navUrl('dashboard',$market)) ?>">Visão geral</a>
-<a class="<?= $view==='daily'?'current':'' ?>" href="<?= h(navUrl('daily',$market)) ?>">Ofertas do dia</a>
+<nav class="intel-nav" aria-label="Navegação do assinante">
+<p class="kicker">Área do assinante</p>
+<a class="<?= $view==='dashboard'?'current':'' ?>" href="<?= h(navUrl('dashboard',$market)) ?>">Descobrir</a>
+<a class="<?= $view==='daily'?'current':'' ?>" href="<?= h(navUrl('daily',$market)) ?>">Hoje</a>
 <a class="<?= $view==='favorites'?'current':'' ?>" href="<?= h(navUrl('favorites',$market)) ?>">Favoritos</a>
-<a class="<?= $view==='radar'?'current':'' ?>" href="<?= h(navUrl('radar',$market)) ?>">Radar de crescimento</a>
-<a class="<?= $view==='profile'?'current':'' ?>" href="<?= h(navUrl('profile',$market)) ?>">Meu perfil</a>
+<a class="<?= $view==='radar'?'current':'' ?>" href="<?= h(navUrl('radar',$market)) ?>">Radar de variações</a>
+<a class="<?= $view==='profile'?'current':'' ?>" href="<?= h(navUrl('profile',$market)) ?>">Conta</a>
 <?php if ($role==='admin'): ?><a href="gestao.php">Gestão</a><a href="admin.php">Administrar análises</a><a href="anunciantes.php">Anunciantes</a><a href="historico.php">Registrar contagem</a><?php endif; ?>
-<form method="post" action="login.php"><?= csrf() ?><button name="action" value="logout">Sair</button></form>
-</aside>
+<form method="post" action="login.php"><?= csrf() ?><button class="btn--ghost" name="action" value="logout">Sair</button></form>
+</nav>
 <div class="intel-content">
-<div class="motion-radar-banner motion-scene" data-network="radar"><div class="motion-radar-icon" aria-hidden="true"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="35"/><circle cx="40" cy="40" r="23"/><circle cx="40" cy="40" r="11"/><path d="M5 40H75M40 5V75"/></svg><span></span></div><div class="motion-radar-copy"><p class="kicker">GoBurn / intelligence</p><strong>Conecte sinais. Entenda o contexto.</strong><small>Visualização decorativa · não representa coleta em tempo real.</small></div></div>
 <?php if ($view==='profile'): ?>
-<section class="intel-panel"><p class="kicker">Minha conta</p><h2><?= h($_SESSION['email']) ?></h2><p><?= $role==='admin'?'Perfil de administrador':'Acesso de assinante ativo' ?></p><p>O acesso é validado a cada consulta. A cobrança e a renovação são administradas pela plataforma de pagamento.</p></section>
+<section class="intel-panel"><p class="kicker">Minha conta</p><h2><?= h($_SESSION['email']) ?></h2><p><?= $role==='admin'?'Perfil de administrador':'Acesso de assinante ativo' ?></p><p>O acesso é validado a cada consulta. A cobrança e a renovação são administradas pela plataforma de pagamento.</p><?= motionControl() ?></section>
 <?php else: ?>
-<p class="kicker"><?= $view==='daily'?'Publicações de hoje (UTC)':($view==='favorites'?'Análises favoritas':($view==='radar'?'Crescimento entre observações da mesma fonte':'Curadoria e observações')) ?></p>
+<p class="kicker"><?= $view==='daily'?'Publicações de hoje (Brasília)':($view==='favorites'?'Análises favoritas':($view==='radar'?'Altas e quedas entre observações da mesma fonte':'Curadoria e observações')) ?></p>
 <div class="intel-metrics">
 <div class="intel-metric"><small>Páginas na curadoria</small><strong><?= (int)$stats['pages'] ?></strong></div>
 <div class="intel-metric"><small>Páginas com contagem · <?= h($market) ?></small><strong><?= (int)$stats['measured'] ?></strong></div>
-<div class="intel-metric"><small>Últimas contagens somadas · <?= h($market) ?></small><strong><?= $total===null?'—':number_format((int)$total,0,',','.') ?></strong></div>
+<div class="intel-metric"><small>Novas análises · últimos 7 dias</small><strong><?= $week ?></strong></div>
 </div>
-<p class="intel-note">Último registro: <?= h($stats['last_checked'] ?? 'Nenhuma observação') ?><?= $stats['last_checked']?' UTC':'' ?>. Contagens manuais ou importadas de fontes autorizadas. O total pode combinar fontes e datas distintas; não representa vendas ou monitoramento em tempo real.</p>
+<p class="intel-note">Último registro: <?= h(localDate($stats['last_checked'])) ?> (Brasília). Contagens manuais ou importadas de fontes autorizadas não representam vendas ou monitoramento em tempo real.</p>
 <form method="get" class="intel-controls">
 <input type="hidden" name="view" value="<?= h($view) ?>">
 <label>Buscar anunciante, título ou ID<input type="search" name="q" value="<?= h($search) ?>"></label>
 <label>Mercado<select name="market"><?php foreach ($markets as $m): ?><option value="<?= h($m) ?>" <?= $m===$market?'selected':'' ?>><?= h($m) ?></option><?php endforeach; ?></select></label>
 <label>Ordenar<select name="sort"><?php foreach (['recent'=>'Publicação recente','count'=>'Mais anúncios','growth'=>'Maior crescimento','name'=>'Título'] as $key=>$label): ?><option value="<?= h($key) ?>" <?= $sort===$key?'selected':'' ?>><?= h($label) ?></option><?php endforeach; ?></select></label>
-<label>Nicho<select name="niche"><option value="">Todos</option><?php foreach (array_unique(array_merge($niches,$niche!==''?[$niche]:[])) as $n): ?><option value="<?= h($n) ?>" <?= $n===$niche?'selected':'' ?>><?= h($n) ?></option><?php endforeach; ?></select></label>
+<details class="advanced-filters" <?= ($niche||$offerMarket||$language||$funnel||$product)?'open':'' ?>><summary>Filtros avançados</summary><div class="filter-fields"><label>Nicho<select name="niche"><option value="">Todos</option><?php foreach (array_unique(array_merge($niches,$niche!==''?[$niche]:[])) as $n): ?><option value="<?= h($n) ?>" <?= $n===$niche?'selected':'' ?>><?= h($n) ?></option><?php endforeach; ?></select></label>
 <label>País da oferta<select name="offer_market"><option value="">Todos</option><?php foreach (array_unique(array_merge($offerMarkets,$offerMarket!==''?[$offerMarket]:[])) as $m): ?><option value="<?= h($m) ?>" <?= $m===$offerMarket?'selected':'' ?>><?= h($m) ?></option><?php endforeach; ?></select></label>
 <?php foreach (['language'=>['Idioma',languageCodes(),$language],'funnel'=>['Estrutura',funnelTypes(),$funnel],'product'=>['Produto',productTypes(),$product]] as $key=>[$label,$options,$selected]): ?><label><?= h($label) ?><select name="<?= h($key) ?>"><?php foreach ($options as $value=>$caption): ?><option value="<?= h($value) ?>" <?= $value===$selected?'selected':'' ?>><?= h($value===''?'Todos':$caption) ?></option><?php endforeach; ?></select></label><?php endforeach; ?>
-<button>Aplicar</button>
+</div></details><button class="btn--secondary">Aplicar filtros</button>
 </form>
-<div class="intel-grid">
-<?php if (!$rows): ?><p>Nenhuma análise encontrada.</p><?php endif;
+<div class="intel-grid intel-list">
+<?php if (!$rows): ?><p>Nenhuma análise encontrada. <a href="painel.php">Limpar filtros e explorar análises</a>.</p><?php endif;
 foreach (array_slice($rows,0,20) as $row): ?>
 <section class="intel-card">
-<div class="intel-card-top"><small><?= h(substr($row['published_at'],0,10)) ?> UTC</small><span><?= h($market) ?></span></div>
+<div class="intel-card-top"><small><?= h(localDate($row['published_at'],'d/m/Y')) ?></small><span><?= h($market) ?></span></div>
 <h2><?= h($row['title']) ?></h2>
 <?php if ($row['display_name']): ?><p class="intel-advertiser"><?= h($row['display_name']) ?></p><?php endif; ?>
 <div class="intel-tags"><?php foreach ([$row['niche'],languageCodes()[$row['language_code']] ?? '',$row['offer_market'],funnelTypes()[$row['funnel_type']] ?? '',productTypes()[$row['product_type']] ?? ''] as $tag): if ($tag!=='' && $tag!=='Não classificado'): ?><span><?= h($tag) ?></span><?php endif; endforeach; ?></div>
-<form class="intel-favorite" method="post" action="?<?= h(http_build_query($filters)) ?>"><?= csrf() ?><input type="hidden" name="id" value="<?= (int)$row['id'] ?>"><button class="motion-fav" name="action" value="<?= $row['favorite']?'remove':'save' ?>"><svg class="gb-fav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3H18V21L12 17L6 21Z" <?= $row['favorite']?'class="is-saved"':'' ?>/></svg><?= $row['favorite']?'Remover favorito':'Salvar favorito' ?></button></form>
+<form class="intel-favorite" method="post" action="?<?= h(http_build_query($filters)) ?>"><?= csrf() ?><input type="hidden" name="id" value="<?= (int)$row['id'] ?>"><button class="motion-fav btn--ghost" name="action" value="<?= $row['favorite']?'remove':'save' ?>"><svg class="gb-fav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3H18V21L12 17L6 21Z" <?= $row['favorite']?'class="is-saved"':'' ?>/></svg><?= $row['favorite']?'Remover favorito':'Salvar favorito' ?></button></form>
 <?php if ($row['page_id']): ?>
 <div class="intel-count"><strong><?= $row['active_ads']===null?'—':number_format((int)$row['active_ads'],0,',','.') ?></strong> <span>Anúncios observados</span>
-<?php if ($row['previous_count']!==null && $row['active_ads']!==null): $delta=(int)$row['active_ads']-(int)$row['previous_count']; ?><small class="<?= $delta>0?'intel-up':($delta<0?'intel-down':'') ?>"><?= $delta>0?'+':'' ?><?= $delta ?> desde o registro anterior da mesma fonte</small><?php endif; ?></div>
-<small><?= h($row['observed_at'] ?? 'Sem contagem neste mercado') ?><?= $row['observed_at']?' UTC · '.h($row['source_label']):'' ?></small>
+<?php if ($row['previous_count']!==null && $row['active_ads']!==null): $delta=(int)$row['active_ads']-(int)$row['previous_count']; ?><small class="<?= $delta>0?'intel-up':($delta<0?'intel-down':'') ?>"><?= $delta>0?'▲ +':($delta<0?'▼ ':'— ') ?><?= $delta ?> desde o registro anterior da mesma fonte</small><?php endif; ?></div>
+<small><?= h(localDate($row['observed_at'])) ?><?= $row['observed_at']?' · Brasília · '.h($row['source_label']):'' ?></small>
 <?php endif; ?>
 <?php if($row['has_preview']): ?><figure class="creative-figure"><img class="creative-preview" src="midia.php?id=<?= (int)$row['id'] ?>" alt="Prévia autorizada do criativo" loading="lazy"><figcaption><a href="<?= h($row['preview_source']) ?>" target="_blank" rel="noopener noreferrer">Fonte da imagem ↗</a></figcaption></figure><?php endif; ?>
-<p class="analysis"><?= h($row['editorial_text']) ?></p>
+<details class="analysis-detail"><summary>Ler análise completa</summary><p class="analysis"><?= h($row['editorial_text']) ?></p></details>
 <div class="intel-actions">
 <?php if (parse_url($row['source_url'],PHP_URL_SCHEME)==='https'): ?><a href="<?= h($row['source_url']) ?>" target="_blank" rel="noopener noreferrer">Consultar fonte ↗</a><?php endif; ?>
 <?php if ($row['page_id']): ?><a href="historico.php?<?= h(http_build_query(['page'=>$row['page_id'],'market'=>$market])) ?>">Histórico →</a><?php endif; ?>
 </div></section>
 <?php endforeach; ?>
 </div>
-<nav class="intel-pages"><?php
+<nav class="intel-pages" aria-label="Paginação"><?php
 if ($after>0) echo '<a href="?'.h(http_build_query($filters+['p'=>$after-1])).'">Anterior</a> ';
 if (count($rows)>20) echo '<a href="?'.h(http_build_query($filters+['p'=>$after+1])).'">Próxima</a>';
 ?></nav>

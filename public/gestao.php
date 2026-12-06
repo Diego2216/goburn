@@ -19,10 +19,10 @@ if ($view==='members') {
 page('Gestão GoBurn');
 ?>
 <div class="intel-shell">
-<aside class="intel-nav" aria-label="Administração"><p class="kicker">Admin control</p>
+<aside class="intel-nav" aria-label="Administração"><p class="kicker">Administração</p>
 <a class="<?= $view==='overview'?'current':'' ?>" href="gestao.php">Visão geral</a><a class="<?= $view==='members'?'current':'' ?>" href="?view=members">Assinantes</a>
 <a href="admin.php">Curadoria e ofertas</a><a href="anunciantes.php">Anunciantes</a><a href="historico.php">Registrar contagens</a><a href="importar.php">Importar CSV</a><a href="painel.php">Central do assinante</a>
-<form method="post" action="login.php"><?= csrf() ?><button name="action" value="logout">Sair</button></form></aside>
+<form method="post" action="login.php"><?= csrf() ?><button class="btn--ghost" name="action" value="logout">Sair</button></form></aside>
 <div class="intel-content">
 <?php if ($view==='overview'): ?>
 <p class="kicker">Indicadores operacionais</p>
@@ -38,11 +38,11 @@ page('Gestão GoBurn');
 </div>
 <?php else: ?>
 <h2>Assinantes e direitos de acesso</h2><p>Consulta somente leitura. Alterações de acesso dependem de eventos válidos da Lastlink. Nenhuma cobrança é executada aqui.</p>
-<form method="get" class="intel-controls"><input type="hidden" name="view" value="members"><label>Buscar e-mail<input name="q" value="<?= h($q) ?>"></label><label>Acesso<select name="status"><?php foreach(['all'=>'Todos','active'=>'Ativo','inactive'=>'Inativo'] as $key=>$label): ?><option value="<?= h($key) ?>" <?= $status===$key?'selected':'' ?>><?= h($label) ?></option><?php endforeach; ?></select></label><button>Filtrar</button></form>
+<form method="get" class="intel-controls"><input type="hidden" name="view" value="members"><label>Buscar e-mail<input name="q" value="<?= h($q) ?>"></label><label>Acesso<select name="status"><?php foreach(['all'=>'Todos','active'=>'Ativo','inactive'=>'Inativo'] as $key=>$label): ?><option value="<?= h($key) ?>" <?= $status===$key?'selected':'' ?>><?= h($label) ?></option><?php endforeach; ?></select></label><button class="btn--secondary">Filtrar</button></form>
 <?php if (!$rows): ?><p>Nenhum assinante encontrado.</p><?php else: ?>
 <div class="intel-table"><table><thead><tr><th>E-mail</th><th>Acesso</th><th>Assinaturas registradas</th><th>Último evento (UTC)</th></tr></thead><tbody>
 <?php foreach(array_slice($rows,0,50) as $row): ?><tr><td><?= h($row['email']) ?></td><td><?= (int)$row['active']===1?'Ativo':'Inativo' ?></td><td><?= (int)$row['subscriptions'] ?></td><td><?= h($row['last_event']) ?></td></tr><?php endforeach; ?>
 </tbody></table></div><?php endif; ?>
-<nav class="intel-pages"><?php $params=['view'=>'members','q'=>$q,'status'=>$status];if($offset>0)echo '<a href="?'.h(http_build_query($params+['p'=>intdiv($offset,50)-1])).'">Anterior</a>';if(count($rows)>50)echo '<a href="?'.h(http_build_query($params+['p'=>intdiv($offset,50)+1])).'">Próxima</a>'; ?></nav>
+<nav class="intel-pages" aria-label="Paginação"><?php $params=['view'=>'members','q'=>$q,'status'=>$status];if($offset>0)echo '<a href="?'.h(http_build_query($params+['p'=>intdiv($offset,50)-1])).'">Anterior</a>';if(count($rows)>50)echo '<a href="?'.h(http_build_query($params+['p'=>intdiv($offset,50)+1])).'">Próxima</a>'; ?></nav>
 <?php endif; ?>
 </div></div></main></body></html>

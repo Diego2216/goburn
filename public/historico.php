@@ -28,12 +28,12 @@ if ($role !== 'admin' && (!$validPage || !query('SELECT 1 FROM analyses WHERE pa
 }
 page('Histórico');
 ?>
-<nav><a href="painel.php">Catálogo</a><?php if ($role==='admin'): ?><a href="admin.php">Editar curadoria</a><?php endif; ?></nav>
+<nav aria-label="Navegação da página"><a href="painel.php">Catálogo</a><?php if ($role==='admin'): ?><a href="admin.php">Editar curadoria</a><?php endif; ?></nav>
 <?php if ($role==='admin'): ?>
 <form method="post"><?= csrf() ?>
 <label>ID da página anunciante<input name="page" required pattern="[0-9]{1,64}" value="<?= h($pageId) ?>"></label>
 <label>Mercado (ex. BR)<input name="market" required pattern="[A-Za-z]{2,3}" value="<?= h($market) ?>"></label>
-<label>Anúncios ativos na consulta atual<input type="number" min="0" max="4294967295" name="count" required></label><button>Registrar contagem</button></form>
+<label>Anúncios ativos na consulta atual<input type="number" min="0" max="4294967295" name="count" required></label><button class="btn--secondary">Registrar contagem</button></form>
 <?php endif; if ($message): ?><p role="alert"><?= h($message) ?></p><?php endif;
 if ($validPage):
     $availableMarkets=query('SELECT DISTINCT market FROM observations WHERE page_id=? ORDER BY market',[$pageId])->fetchAll(PDO::FETCH_COLUMN);
@@ -47,8 +47,8 @@ if ($validPage):
     $sql .= ' AND market=? AND observed_at>=UTC_DATE()-INTERVAL '.($days-1).' DAY AND observed_at<=UTC_TIMESTAMP()'; $args[]=$market;
     $rows=query($sql.' ORDER BY observed_at DESC,market LIMIT 100',$args)->fetchAll(PDO::FETCH_ASSOC);
 ?>
-<form method="get"><input type="hidden" name="page" value="<?= h($pageId) ?>"><label>Filtrar por mercado<input name="market" maxlength="3" value="<?= h($market) ?>"></label><label>Período<select name="days"><?php foreach ([7,14,30,90] as $d): ?><option value="<?= $d ?>" <?= $d===$days?'selected':'' ?>><?= $d ?> dias</option><?php endforeach; ?></select></label><button>Filtrar</button></form>
-<h2>Atividade da página <?= h($pageId) ?> · <?= h($market) ?></h2>
+<form method="get"><input type="hidden" name="page" value="<?= h($pageId) ?>"><label>Filtrar por mercado<input name="market" maxlength="3" value="<?= h($market) ?>"></label><label>Período<select name="days"><?php foreach ([7,14,30,90] as $d): ?><option value="<?= $d ?>" <?= $d===$days?'selected':'' ?>><?= $d ?> dias</option><?php endforeach; ?></select></label><button class="btn--secondary">Filtrar</button></form>
+<?php $advertiserName=query('SELECT display_name FROM advertisers WHERE page_id=?',[$pageId])->fetchColumn(); ?><h2><?= h($advertiserName ?: 'Página '.$pageId) ?> · <?= h($market) ?></h2>
 <?php if ($dailyRows): ?>
 <p class="intel-note">Série do gráfico: <?= h($series['source_label']) ?>. Apenas observações com o mesmo rótulo e endereço de fonte da última consulta do período. A tabela abaixo mantém todas as fontes.</p>
 <?php
@@ -75,7 +75,7 @@ foreach ($dailyRows as $d) {
 </svg><p class="intel-note">Última observação de cada dia registrado; dias sem dados não são zeros. Linhas conectam observações, não estimam contagens intermediárias.</p></div>
 <?php endif; ?>
 <h2>Registros do período (até 100)</h2>
-<?php if (!$rows): ?><p>Nenhuma observação registrada para esta consulta.</p><?php else: ?>
-<table><thead><tr><th>Consulta (UTC)</th><th>Mercado</th><th>Anúncios ativos</th><th>Fonte</th></tr></thead><tbody>
-<?php foreach ($rows as $row): ?><tr><td><?= h($row['observed_at']) ?></td><td><?= h($row['market']) ?></td><td><?= (int)$row['active_ads'] ?></td><td><?= h($row['source_label']) ?><?php if($row['source_url'] && parse_url($row['source_url'],PHP_URL_SCHEME)==='https'): ?> <a href="<?= h($row['source_url']) ?>" target="_blank" rel="noopener noreferrer">Consultar</a><?php endif; ?></td></tr><?php endforeach; ?>
-</tbody></table><?php endif; endif; ?></main></body></html>
+<?php if (!$rows): ?><p>Nenhuma observação neste período. Selecione outro período ou mercado.</p><?php else: ?>
+<div class="intel-table"><table><thead><tr><th>Consulta (Brasília)</th><th>Mercado</th><th>Anúncios ativos</th><th>Fonte</th></tr></thead><tbody>
+<?php foreach ($rows as $row): ?><tr><td><?= h(localDate($row['observed_at'])) ?></td><td><?= h($row['market']) ?></td><td><?= (int)$row['active_ads'] ?></td><td><?= h($row['source_label']) ?><?php if($row['source_url'] && parse_url($row['source_url'],PHP_URL_SCHEME)==='https'): ?> <a href="<?= h($row['source_url']) ?>" target="_blank" rel="noopener noreferrer">Consultar</a><?php endif; ?></td></tr><?php endforeach; ?>
+</tbody></table></div><?php endif; endif; ?></main></body></html>
