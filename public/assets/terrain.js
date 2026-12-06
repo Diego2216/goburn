@@ -29,5 +29,8 @@ if (canvas) {
       context.stroke();
     }
   }
-  new ResizeObserver(draw).observe(canvas);
+  let resizeFrame=0;
+  const queueDraw=()=>{if(!resizeFrame)resizeFrame=requestAnimationFrame(()=>{resizeFrame=0;if(canvas.clientWidth>0&&canvas.clientHeight>0)draw()})};
+  if('ResizeObserver'in window)new ResizeObserver(queueDraw).observe(canvas);else window.addEventListener('resize',queueDraw,{passive:true});
+  queueDraw();
 }

@@ -33,6 +33,9 @@ get 'painel.php?funnel=vsl'
 get 'painel.php'
 id=$(sed -n 's/.*name="id" value="\([0-9]*\)".*/\1/p' "$page" | head -1)
 test -n "$id"
+get "analise.php?id=$id"
+grep -q EXCLUSIVA_TESTE "$page"
+get painel.php
 post painel.php -d action=save -d "id=$id"
 get 'painel.php?view=favorites'
 grep -q EXCLUSIVA_TESTE "$page"
@@ -45,6 +48,9 @@ get admin.php
 post admin.php -d action=publish -d visibility=public -d title=PUBLICA -d editorial_text=AMOSTRA_TESTE -d source_url=https://example.com
 get ''
 grep -q AMOSTRA_TESTE "$page"
+get amostra.php
+grep -q AMOSTRA_TESTE "$page"
+! grep -q EXCLUSIVA_TESTE "$page" || exit 1
 get admin.php
 post admin.php -d action=draft -d visibility=public -d title=RASCUNHO -d editorial_text=RASCUNHO_INTERNO -d source_url=https://example.com
 get painel.php

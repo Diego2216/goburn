@@ -55,12 +55,15 @@ if ($validPage):
 $values=array_map('intval',array_column($dailyRows,'active_ads'));
 $peak=max($values); $avg=array_sum($values)/count($values);
 $start=strtotime(gmdate('Y-m-d').' UTC')-($days-1)*86400;
-$points=[];
+$points=[]; $segments=[]; $segment=[]; $prevDay=null;
 foreach ($dailyRows as $d) {
     $x=48+($days>1?((strtotime(substr($d['observed_at'],0,10).' UTC')-$start)/86400)/($days-1)*644:0);
     $y=196-($peak>0?(int)$d['active_ads']/$peak*168:0);
-    $points[]=[$x,$y];
+    $day=substr($d['observed_at'],0,10); $stamp=strtotime($day.' UTC');
+    if($prevDay!==null && $stamp-$prevDay>86400){$segments[]=$segment;$segment=[];}
+    $segment[]=[$x,$y];$points[]=[$x,$y];$prevDay=$stamp;
 }
+if($segment)$segments[]=$segment;
 ?>
 <div class="intel-metrics">
 <div class="intel-metric"><small>Última contagem do período</small><strong><?= end($values) ?></strong></div>
@@ -69,10 +72,10 @@ foreach ($dailyRows as $d) {
 </div>
 <div class="intel-chart"><svg viewBox="0 0 720 230" role="img" aria-label="Histórico de anúncios ativos: <?= h($market) ?>">
 <?php foreach ([28,70,112,154,196] as $i=>$y): ?><line x1="48" y1="<?= $y ?>" x2="692" y2="<?= $y ?>" stroke="#444" stroke-dasharray="4 4"/><text x="40" y="<?= $y+4 ?>" text-anchor="end" fill="#bbb" font-size="12"><?= number_format($peak*(4-$i)/4,0,',','.') ?></text><?php endforeach; ?>
-<polyline class="motion-chart-line" pathLength="1" points="<?= h(implode(' ',array_map(static fn($p)=>sprintf('%.2F,%.2F',$p[0],$p[1]),$points))) ?>" fill="none" stroke="#fa1839" stroke-width="3" stroke-linejoin="round"/>
+<?php foreach($segments as $seg): if(count($seg)>1): ?><polyline class="motion-chart-line" pathLength="1" points="<?= h(implode(' ',array_map(static fn($p)=>sprintf('%.2F,%.2F',$p[0],$p[1]),$seg))) ?>" fill="none" stroke="#fa1839" stroke-width="3" stroke-linejoin="round"/><?php endif; endforeach; ?>
 <?php foreach ($points as $i=>$p): ?><circle cx="<?= sprintf('%.2F',$p[0]) ?>" cy="<?= sprintf('%.2F',$p[1]) ?>" r="4" fill="#fa1839"><title><?= h($dailyRows[$i]['observed_at']) ?>: <?= $values[$i] ?> anúncios</title></circle><?php endforeach; ?>
 <text x="48" y="220" fill="#bbb" font-size="12"><?= gmdate('d/m',$start) ?></text><text x="692" y="220" text-anchor="end" fill="#bbb" font-size="12"><?= gmdate('d/m') ?></text>
-</svg><p class="intel-note">Última observação de cada dia registrado; dias sem dados não são zeros. Linhas conectam observações, não estimam contagens intermediárias.</p></div>
+</svg><p class="intel-note">Última observação de cada dia registrado; dias sem dados não são zeros. Lacunas entre dias sem consulta não são conectadas. Nenhuma contagem intermediária é estimada.</p></div>
 <?php endif; ?>
 <h2>Registros do período (até 100)</h2>
 <?php if (!$rows): ?><p>Nenhuma observação neste período. Selecione outro período ou mercado.</p><?php else: ?>
