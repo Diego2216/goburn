@@ -104,3 +104,45 @@ th,td {padding:.6rem;text-align:left;border-bottom:1px solid var(--line)}
 .reading-pane{max-width:72ch;margin:2rem 0}.reading-pane .analysis{line-height:1.8}.analysis-summary{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;color:var(--text-2)}.intel-card h2 a{text-decoration:none}.intel-card h2 a:hover{text-decoration:underline}.analysis-link{font-weight:650}.intel-list .intel-actions{margin-top:1rem;justify-content:flex-start}.intel-list .intel-favorite{margin:.6rem 0}.intel-nav a{overflow-wrap:anywhere}.landing-footer small{flex-basis:100%;color:var(--text-3)}.resend-form button:disabled{opacity:.6;cursor:not-allowed}.product-preview{overflow-wrap:anywhere}
 
 .intel-nav a[aria-current=page]{border-left-color:var(--brand)}.preview-body aside span:first-child{font-weight:650}.button.btn--secondary:hover{box-shadow:none}.inside .login-box h2{font-size:1.55rem}
+
+/* Full-width layout — GoBurn: fluid workspace, edge-to-edge hero, readable copy. */
+:root{--page-gutter:clamp(1rem,4vw,5rem);--header-height:5.2rem}
+body>.top{width:100%;max-width:none;margin:0;padding-inline:var(--page-gutter);min-height:var(--header-height)}
+body>main{width:100%;max-width:none;margin:0}
+body>main:not(.inside)>.hero{
+  width:100%;min-height:max(34rem,calc(100vh - var(--header-height) - 4rem));
+  min-height:max(34rem,calc(100svh - var(--header-height) - 4rem));
+  padding:clamp(2rem,5vh,4.5rem) var(--page-gutter);
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  gap:clamp(1.5rem,5vw,7rem);
+  background:radial-gradient(ellipse at 75% 55%,#fa183912,transparent 65%);
+}
+.hero-copy{min-width:0;padding:0}
+.hero h1{font-size:clamp(2.7rem,5.2vw,6.5rem);max-width:15ch}
+.hero .intro{max-width:46ch}
+.hero .product-preview{width:100%;max-width:68rem;justify-self:end}
+.preview-head{padding:clamp(.8rem,1.4vw,1.4rem)}
+.preview-body{grid-template-columns:clamp(7rem,10vw,11rem) minmax(0,1fr);min-height:clamp(17rem,34vh,27rem)}
+.preview-body aside{font-size:clamp(.75rem,.9vw,.95rem);padding:clamp(.8rem,1.4vw,1.4rem)}
+.preview-body>div{padding:clamp(1rem,2vw,2.4rem)}
+.preview-body h2{font-size:clamp(1.4rem,2vw,2.1rem)}
+.preview-label,.preview-note,.preview-fields span{font-size:clamp(.75rem,.85vw,.9rem)}
+body>main:not(.inside)>:not(.hero){margin-inline:var(--page-gutter)}
+body>main.inside{padding:clamp(1.5rem,3vw,3rem) var(--page-gutter) 4rem}
+.intel-shell{grid-template-columns:clamp(12rem,15vw,18rem) minmax(0,1fr);gap:clamp(1rem,2vw,2.5rem)}
+.inside .intel-panel,.inside .intel-table table,.intel-chart{max-width:none}
+@media(min-width:1200px){.intel-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1900px){.intel-list{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:1050px){.hero h1{font-size:clamp(2.7rem,5.5vw,4.4rem)}.preview-body{grid-template-columns:6rem minmax(0,1fr)}}
+@media(max-width:740px){
+  :root{--page-gutter:clamp(1rem,4vw,2rem);--header-height:4rem}
+  body>.top{padding:.5rem var(--page-gutter)}
+  body>main:not(.inside)>.hero{min-height:0;grid-template-columns:minmax(0,1fr);grid-template-rows:auto;gap:1.5rem;padding:2rem var(--page-gutter)}
+  .hero h1{font-size:clamp(2.5rem,8vw,4rem)}
+  .hero .intro{max-width:40ch}
+  .hero .product-preview{max-width:none;justify-self:stretch}
+  .preview-body{grid-template-columns:6rem minmax(0,1fr);min-height:15rem}
+  .intel-shell{grid-template-columns:minmax(0,1fr)}
+  .intel-list{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:380px){.preview-body{grid-template-columns:minmax(0,1fr)}.preview-body aside{flex-direction:row;flex-wrap:wrap;border-right:0;border-bottom:1px solid var(--line)}}
