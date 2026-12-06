@@ -47,3 +47,8 @@ Aplique 006_observation_sources.sql após 005. Importação CSV exclusiva do adm
 
 ## Homologação de séries
 Teste observações da mesma página e mercado com duas fontes diferentes. Confirme que radar e gráfico não cruzam os métodos e que registros manuais não sobrescrevem importações no mesmo instante.
+
+## SMTP Locaweb e publicação por Git
+- O PHP usa SMTP autenticado pela caixa serviceads@goburn.com.br em email-ssl.com.br:465, com TLS validado. Não usa mail(). A senha fica somente em config/smtp.php, fora da raiz web, e não deve ser enviada ao GitHub. Use configure-smtp.php por CLI com a senha digitada sem eco. Valide entrega externa e acesso HTTPS antes da operação real.
+- O controlador local deploy-locaweb.sh baixa a branch de homologação, valida sintaxe e cria backup antes de copiar somente site/ e goburn-private/app/. Não altera configs reais nem executa SQL. Ative o agendamento local somente após uma simulação e publicação bem-sucedidas. GitHub Actions fica sob acionamento manual para preservar minutos.
+- A validação HTTP/OTP real permanece obrigatória; o teste automatizado de modelo SMTP não envia mensagens.

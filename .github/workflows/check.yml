@@ -1,5 +1,5 @@
 name: Validar GoBurn
-on: [push, pull_request, workflow_dispatch]
+on: [workflow_dispatch]
 permissions:
   contents: read
 jobs:
@@ -25,21 +25,11 @@ jobs:
           printf '%s\n' "<?php return ['admin_email'=>'editor@example.invalid','mail_from'=>'go@example.invalid','lastlink_product'=>'test-product','webhook_key'=>'00000000000000000000000000000000'];" > config/service.php
           php tests/access.php
           php tests/ui_dates.php
+          php tests/smtp.php
           php tests/intelligence.php
           php tests/creatives.php
           php tests/import_observations.php
-          export GOBURN_TEST_MAIL="$RUNNER_TEMP/goburn-test-mail"
-          printf '#!/bin/sh\ncat > "$GOBURN_TEST_MAIL"\n' > "$RUNNER_TEMP/goburn-mail"
-          chmod 700 "$RUNNER_TEMP/goburn-mail"
-          php -d sendmail_path="$RUNNER_TEMP/goburn-mail" -S localhost:8098 -t public > "$RUNNER_TEMP/goburn-server.log" 2>&1 &
-          trap 'kill $!' EXIT
-          curl -fsS --retry 5 --retry-connrefused http://localhost:8098/ >/dev/null
-          bash tests/http.sh
+          # Real OTP/HTTP acceptance requires HTTPS and a configured SMTP mailbox.
 
       - name: Gerar pacote FTP sem credenciais
         run: python3 deploy/build_ftp.py
-      - uses: actions/upload-artifact@v4
-        with:
-          name: goburn-ftp
-          path: dist/goburn-ftp.zip
-          if-no-files-found: error

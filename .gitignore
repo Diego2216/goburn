@@ -5,3 +5,5 @@ config/service.php
 
 public/_location.php
 /dist/
+
+config/smtp.php

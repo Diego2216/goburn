@@ -14,12 +14,14 @@ def add(source, destination):
     entries[destination] = path.read_bytes()
 for name in ["index.php","amostra.php","analise.php","login.php","painel.php","admin.php","historico.php","anunciantes.php","gestao.php","criativos.php","midia.php","importar.php","lastlink.php","_bootstrap.php",".htaccess",".user.ini","assets/tokens.css","assets/site.css","assets/ui.js","assets/motion.css","assets/motion.js","assets/terrain.js","assets/goburn.webp","assets/fonts/Oxanium.ttf","assets/fonts/OFL.txt"]:
     add("public/"+name, "site/"+name)
-for name in ["app/common.php","app/lastlink.php","app/intelligence.php","app/creatives.php","app/import_observations.php","config/database.example.php","config/service.example.php"]:
+for name in ["app/common.php","app/smtp.php","app/lastlink.php","app/intelligence.php","app/creatives.php","app/import_observations.php","config/database.example.php","config/service.example.php"]:
     add(name,"goburn-private/"+name)
 for name in ["001_initial.sql","002_access.sql","003_analysis_page.sql","004_intelligence.sql","005_creatives.sql","006_observation_sources.sql"]:
     add("database/"+name,"sql/"+name)
 for name in ["INSTALACAO.md","location.example.php","preflight.php"]:
     add("deploy/"+name,name)
+add("deploy/configure-smtp.php","configure-smtp.php")
+add("deploy/locaweb-deploy.sh","deploy-locaweb.sh")
 manifest = "\n".join(hashlib.sha256(data).hexdigest()+"  "+name for name,data in sorted(entries.items()))+"\n"
 with ZipFile(out,"w",ZIP_DEFLATED) as z:
     for name,data in sorted(entries.items()):

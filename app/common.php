@@ -3,8 +3,9 @@ declare(strict_types=1);
 
 function checkoutReady(array $offer): bool
 {
+    require_once __DIR__.'/smtp.php';
     $url = $offer['checkout_url'];
-    return is_string($url) && filter_var($url, FILTER_VALIDATE_URL)
+    return smtpReady() && is_string($url) && filter_var($url, FILTER_VALIDATE_URL)
         && parse_url($url, PHP_URL_SCHEME) === 'https'
         && parse_url($url, PHP_URL_HOST) === 'lastlink.com'
         && parse_url($url, PHP_URL_USER) === null

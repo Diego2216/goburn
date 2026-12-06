@@ -1,6 +1,11 @@
 <?php
 declare(strict_types=1);
 require __DIR__.'/_bootstrap.php';
+require_once GOBURN_ROOT.'/app/smtp.php';
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && !in_array(strtolower((string)($_SERVER['HTTPS'] ?? '')),['on','1'],true)) {
+    http_response_code(403);
+    exit('O acesso seguro HTTPS precisa estar ativo para autenticação.');
+}
 webSession();
 $message = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -19,9 +24,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $valid = strlen($email) <= 254 && filter_var($email, FILTER_VALIDATE_EMAIL);
     if ($action === 'request') {
         $message = 'Se o e-mail tiver acesso, você receberá um código válido por dez minutos.';
+        if (!smtpReady()) { http_response_code(503); exit('Envio de códigos temporariamente indisponível.'); }
         if ($valid && memberRole($email)) {
-            $from = settings()['mail_from'];
-            if (!filter_var($from, FILTER_VALIDATE_EMAIL)) throw new RuntimeException('Email unavailable');
             $code = bin2hex(random_bytes(5));
             $digest = hash('sha256', $code);
             $db = database();
@@ -29,9 +33,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             query("INSERT INTO login_codes (email,digest,issued_at) VALUES (?, '', '2000-01-01') ON DUPLICATE KEY UPDATE email=VALUES(email)", [$email]);
             $issued = query('UPDATE login_codes SET digest=?,issued_at=UTC_TIMESTAMP(),attempts=0 WHERE email=? AND issued_at < UTC_TIMESTAMP() - INTERVAL 1 MINUTE', [$digest,$email])->rowCount();
             $db->commit();
-            if ($issued && !mail($email, 'Seu acesso GoBurn', "Seu código de acesso: ".$code, 'From: '.$from)) {
-                query('DELETE FROM login_codes WHERE email=? AND digest=?', [$email,$digest]);
-                throw new RuntimeException('Email unavailable');
+            if ($issued && !sendLoginCode($email,$code)) {
+                query('UPDATE login_codes SET attempts=5 WHERE email=? AND digest=?', [$email,$digest]);
             }
         }
     } elseif ($action === 'verify') {

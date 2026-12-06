@@ -16,6 +16,8 @@ check(is_file($root.'/config/service.php'), 'Configuração privada do serviço'
 if (is_file($root.'/app/common.php')) {
     require $root.'/app/common.php';
     restore_exception_handler();
+    require_once $root.'/app/smtp.php';
+    check(smtpReady(), 'SMTP autenticado configurado (sem envio)');
     try {
         $cfg = settings();
         check(checkoutReady($cfg), 'Configuração de checkout, produto, webhook e e-mails');
