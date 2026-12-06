@@ -14,7 +14,7 @@ def add(source, destination):
     entries[destination] = path.read_bytes()
 for name in ["index.php","pos-compra.php","amostra.php","analise.php","login.php","admin-login.php","painel.php","admin.php","historico.php","anunciantes.php","gestao.php","integracoes.php","criativos.php","midia.php","importar.php","lastlink.php","_bootstrap.php",".htaccess",".user.ini","assets/tokens.css","assets/site.css","assets/ui.js","assets/motion.css","assets/motion.js","assets/terrain.js","assets/goburn.webp","assets/fonts/Oxanium.ttf","assets/fonts/OFL.txt"]:
     add("public/"+name, "site/"+name)
-for name in ["app/common.php","app/integration_setup.php","app/member_auth.php","app/smtp.php","app/lastlink.php","app/intelligence.php","app/creatives.php","app/import_observations.php","config/database.example.php","config/service.example.php"]:
+for name in ["app/common.php","app/meta_archive.php","config/meta.example.php","app/integration_setup.php","app/member_auth.php","app/smtp.php","app/lastlink.php","app/intelligence.php","app/creatives.php","app/import_observations.php","config/database.example.php","config/service.example.php"]:
     add(name,"goburn-private/"+name)
 for name in ["001_initial.sql","002_access.sql","003_analysis_page.sql","004_intelligence.sql","005_creatives.sql","006_observation_sources.sql","007_member_credentials.sql"]:
     add("database/"+name,"sql/"+name)
