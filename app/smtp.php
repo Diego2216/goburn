@@ -4,11 +4,14 @@ declare(strict_types=1);
 // The secret lives only in the hosting account, outside public_html and Git.
 function smtpSettings(): ?array
 {
+    static $loaded=false, $settings=null;
+    if ($loaded) return $settings;
+    $loaded=true;
     $file = __DIR__.'/../config/smtp.php';
-    if (!is_file($file)) return null;
+    if (!is_readable($file)) return null;
     $cfg = require $file;
     if (!is_array($cfg) || !is_string($cfg['password'] ?? null) || $cfg['password'] === '') return null;
-    return ['username'=>'serviceads@goburn.com.br','password'=>$cfg['password']];
+    return $settings=['username'=>'serviceads@goburn.com.br','password'=>$cfg['password']];
 }
 
 function smtpReady(): bool

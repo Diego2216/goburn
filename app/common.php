@@ -60,12 +60,22 @@ function memberRole(string $email): ?string
     return query('SELECT 1 FROM entitlements WHERE email=? AND active=1 LIMIT 1', [$email])->fetchColumn() ? 'member' : null;
 }
 
+function isHttps(): bool
+{
+    return in_array(strtolower((string)($_SERVER['HTTPS'] ?? '')),['on','1'],true);
+}
+
 function webSession(): void
 {
+    if (!isHttps() && $_SERVER['REQUEST_METHOD'] === 'POST') {
+        http_response_code(403);
+        exit('Ative o HTTPS antes de enviar dados de acesso.');
+    }
     ini_set('session.use_strict_mode', '1');
     session_set_cookie_params(['httponly'=>true, 'secure'=>true, 'samesite'=>'Lax', 'path'=>'/']);
     session_name('GOBURNSESSID');
     session_start();
+    if (!isHttps() && isset($_SESSION['email'])) { $_SESSION=[]; session_regenerate_id(true); }
     if (isset($_SESSION['email']) && time()-(int)($_SESSION['last_seen'] ?? 0)>7200) {
         $_SESSION=[];
         session_regenerate_id(true);

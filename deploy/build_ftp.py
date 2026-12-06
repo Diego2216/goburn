@@ -22,6 +22,8 @@ for name in ["INSTALACAO.md","location.example.php","preflight.php"]:
     add("deploy/"+name,name)
 add("deploy/configure-smtp.php","configure-smtp.php")
 add("deploy/locaweb-deploy.sh","deploy-locaweb.sh")
+for name in ["schema-check.php","self-test.php","smtp-test.php"]:
+    add("deploy/"+name,name)
 manifest = "\n".join(hashlib.sha256(data).hexdigest()+"  "+name for name,data in sorted(entries.items()))+"\n"
 with ZipFile(out,"w",ZIP_DEFLATED) as z:
     for name,data in sorted(entries.items()):
