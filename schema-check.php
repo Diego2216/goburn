@@ -20,4 +20,13 @@ foreach($required as $table=>$columns) {
     try { $db->query("SELECT $columns FROM $table LIMIT 0"); echo "[OK] $table\n"; }
     catch(Throwable $e) { echo "[PENDENTE] $table\n"; $ok=false; }
 }
+$primary=['analyses'=>['id'],'observations'=>['page_id','market','observed_at'],'entitlements'=>['subscription_id'],'login_codes'=>['email'],'advertisers'=>['page_id'],'favorites'=>['email','analysis_id'],'creative_previews'=>['analysis_id']];
+foreach($primary as $table=>$columns) {
+    try {
+        $rows=$db->query("SHOW INDEX FROM $table WHERE Key_name='PRIMARY'")->fetchAll(PDO::FETCH_ASSOC);
+        usort($rows,static fn($a,$b)=>(int)$a['Seq_in_index']<=>(int)$b['Seq_in_index']);
+        if(array_column($rows,'Column_name')!==$columns) throw new RuntimeException();
+        echo "[OK] Chave primaria $table\n";
+    } catch(Throwable $e) { echo "[PENDENTE] Chave primaria $table\n"; $ok=false; }
+}
 exit($ok?0:1);

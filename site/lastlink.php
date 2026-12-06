@@ -8,12 +8,13 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
     exit;
 }
+if (!isHttps()) { http_response_code(403); exit; }
 $config = settings();
 if (strlen($config['webhook_key']) < 32 || $config['lastlink_product'] === '') {
     http_response_code(503);
     exit;
 }
-if (!hash_equals($config['webhook_key'], (string)($_GET['key'] ?? ''))) {
+if (!is_string($_GET['key'] ?? null) || !hash_equals($config['webhook_key'], $_GET['key'])) {
     http_response_code(403);
     exit;
 }

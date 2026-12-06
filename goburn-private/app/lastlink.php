@@ -7,7 +7,8 @@ function accessTime(string $timestamp): string
     if (!preg_match('/^(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d)(?:\.(\d{1,7}))?(Z|[+-]\d\d:\d\d)?$/D', $timestamp, $parts)) {
         throw new InvalidArgumentException('Data inválida');
     }
-    $date = new DateTimeImmutable($parts[1].($parts[3] ?? 'Z'));
+    $zone = ($parts[3] ?? '') ?: 'Z';
+    $date = new DateTimeImmutable($parts[1].$zone);
     $warnings = DateTimeImmutable::getLastErrors();
     if ($warnings && ($warnings['warning_count'] || $warnings['error_count'])) throw new InvalidArgumentException('Data inválida');
     return $date->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s').'.'.str_pad($parts[2] ?? '', 7, '0');
@@ -19,15 +20,23 @@ function applyEvent(array $event, string $product): void
     if (!in_array($kind, ['Product_Access_Started','Product_Access_Ended'], true)) return;
     if (!isset($event['IsTest']) || !is_bool($event['IsTest'])) throw new InvalidArgumentException('IsTest inválido');
     if ($event['IsTest']) return;
-    $data = $event['Data'] ?? [];
-    if (($data['Product']['Id'] ?? '') !== $product || strtolower($data['AccessType'] ?? '') !== 'subscription') return;
-    $id = $data['SubscriptionId'] ?? '';
-    $email = strtolower(trim($data['Member']['Email'] ?? ''));
+    $data = $event['Data'] ?? null;
+    if (!is_array($data) || !is_array($data['Product'] ?? null) || !is_string($data['Product']['Id'] ?? null) || !is_string($data['AccessType'] ?? null)) {
+        throw new InvalidArgumentException('Evento inválido');
+    }
+    if ($data['Product']['Id'] !== $product || strtolower($data['AccessType']) !== 'subscription') return;
+    if (!is_array($data['Member'] ?? null) || !is_string($data['Member']['Email'] ?? null) || !is_string($data['SubscriptionId'] ?? null)) {
+        throw new InvalidArgumentException('Assinatura inválida');
+    }
+    $id = $data['SubscriptionId'];
+    $email = strtolower(trim($data['Member']['Email']));
     if (!preg_match('/^[a-zA-Z0-9_-]{1,100}$/D', $id) || strlen($email)>254 || !filter_var($email,FILTER_VALIDATE_EMAIL)) {
         throw new InvalidArgumentException('Assinatura inválida');
     }
     $active = $kind === 'Product_Access_Started';
-    $at = accessTime($data[$active ? 'AccessStartedAt' : 'AccessEndedAt'] ?? '');
+    $timestamp = $data[$active ? 'AccessStartedAt' : 'AccessEndedAt'] ?? null;
+    if (!is_string($timestamp)) throw new InvalidArgumentException('Data inválida');
+    $at = accessTime($timestamp);
     $db = database();
     $db->beginTransaction();
     try {

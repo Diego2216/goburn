@@ -19,7 +19,7 @@ function smtpReady(): bool
     return extension_loaded('curl') && in_array('smtps', curl_version()['protocols'] ?? [], true) && smtpSettings() !== null;
 }
 
-function loginEmailMessage(string $email, string $code): string
+function loginEmailMessage(string $email, string $code, bool $test=false): string
 {
     if (strlen($email)>254 || !filter_var($email,FILTER_VALIDATE_EMAIL) || preg_match('/[\r\n]/', $email) || !preg_match('/^[a-f0-9]{10}$/D',$code)) {
         throw new InvalidArgumentException('Mensagem invalida');
@@ -27,11 +27,15 @@ function loginEmailMessage(string $email, string $code): string
     $boundary = 'goburn-'.bin2hex(random_bytes(16));
     $plain = "GoBurn\nSeu codigo de acesso: ".$code."\nValido por 10 minutos. Se nao solicitou, ignore esta mensagem. Nunca compartilhe seu codigo.";
     $html = '<!doctype html><html lang="pt-BR"><body style="margin:0;background:#090909;color:#ffffff;font-family:Arial,sans-serif"><table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr><td align="center" style="padding:32px 16px"><table role="presentation" width="100%" style="max-width:520px;background:#171717;border:1px solid #383838;border-top:4px solid #fa1839;border-collapse:separate"><tr><td style="padding:32px"><p style="font-size:24px;font-weight:bold;margin:0;color:#fff"><span style="color:#fa1839">&#9889;</span> GoBurn</p><p style="color:#c6c6c6;font-size:12px;letter-spacing:1px;margin-top:8px">INTELIGÊNCIA DE ANÚNCIOS</p><h1 style="font-size:26px;color:#fff;margin:32px 0 12px">Seu acesso está a um passo.</h1><p style="color:#c6c6c6;line-height:1.6">Use o código abaixo para entrar na sua conta GoBurn.</p><div style="background:#090909;border:1px solid #fa1839;padding:18px 8px;text-align:center;font-family:monospace;font-size:28px;letter-spacing:3px;font-weight:bold;color:#fff">'.htmlspecialchars($code, ENT_QUOTES, 'UTF-8').'</div><p style="color:#c6c6c6;font-size:14px;line-height:1.6">Válido por 10 minutos. Nunca compartilhe seu código. Se você não solicitou este acesso, ignore esta mensagem.</p><p style="color:#9a9a9a;font-size:12px;border-top:1px solid #383838;padding-top:20px">GoBurn · Mensagem automática de segurança</p></td></tr></table></td></tr></table></body></html>';
+    if ($test) {
+        $plain = "TESTE DE ENVIO — este codigo nao permite acesso.\n".$plain;
+        $html = str_replace('Seu acesso está a um passo.','Teste de envio GoBurn — código sem acesso',$html);
+    }
     $crlf = "\r\n";
     $headers = [
         'From: GoBurn <serviceads@goburn.com.br>',
         'To: <'.$email.'>',
-        'Subject: Seu acesso GoBurn',
+        $test ? 'Subject: GoBurn - Teste SMTP' : 'Subject: Seu acesso GoBurn',
         'Date: '.gmdate('D, d M Y H:i:s').' +0000',
         'Message-ID: <'.bin2hex(random_bytes(16)).'@goburn.com.br>',
         'MIME-Version: 1.0',
@@ -44,11 +48,11 @@ function loginEmailMessage(string $email, string $code): string
         .quoted_printable_encode($html).$crlf.'--'.$boundary.'--'.$crlf;
 }
 
-function sendLoginCode(string $email, string $code): bool
+function sendLoginCode(string $email, string $code, bool $test=false): bool
 {
     if (!smtpReady()) { error_log('GoBurn: SMTP nao configurado.'); return false; }
     $cfg = smtpSettings();
-    $message = loginEmailMessage($email,$code);
+    $message = loginEmailMessage($email,$code,$test);
     $stream = fopen('php://temp','w+b');
     if (!$stream) return false;
     $curl = null;
