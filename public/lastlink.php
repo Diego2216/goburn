@@ -34,10 +34,19 @@ try {
         // management can generate a replacement and send it privately.
         if (smtpReady()) {
             $temporary=issueFirstMemberPassword($grantedEmail);
-            if ($temporary!==null && !sendMemberCredentials($grantedEmail,$temporary)) error_log('GoBurn: falha no envio inicial; usar redefinicao pela gestao.');
+            if ($temporary!==null) {
+                $sent=sendMemberCredentials($grantedEmail,$temporary);
+                error_log($sent?'GoBurn Lastlink: credencial inicial aceita pelo SMTP.':'GoBurn Lastlink: envio inicial falhou; usar redefinicao pela gestao.');
+            }
+        } else {
+            error_log('GoBurn Lastlink: acesso registrado, SMTP indisponivel; credencial pendente.');
         }
     }
     http_response_code(204);
 } catch (JsonException|InvalidArgumentException|TypeError|DateMalformedStringException $e) {
+    error_log('GoBurn Lastlink: evento invalido.');
     http_response_code(400);
+} catch (Throwable $error) {
+    error_log('GoBurn Lastlink: erro de processamento em '.basename($error->getFile()).' linha '.$error->getLine());
+    http_response_code(503);
 }
