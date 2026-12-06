@@ -28,6 +28,8 @@ try {
     if (!is_array($event) || !is_string($event['Event'] ?? null)) throw new InvalidArgumentException();
     if (($event['IsTest']??null)===true) {
         // Connectivity check only: no entitlement or credential changes.
+        require_once GOBURN_ROOT.'/app/integration_setup.php';
+        recordIntegrationTest(GOBURN_ROOT.'/config',$config['webhook_key'],$event['Event']);
         http_response_code(204);exit;
     }
     if (!is_string($config['lastlink_product']??null) || $config['lastlink_product']==='') {

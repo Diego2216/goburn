@@ -15,3 +15,6 @@ Referências oficiais consultadas:
 ## Configurador privado
 O script configure-lastlink.php automatiza a gravacao dos tres dados comerciais e a chave privada, com backup e vendas desabilitadas. Use --status para conferir sem expor valores, --configure para preencher e --webhook-url apenas no terminal privado. O formato UUID e o checkout oficial /p/ sao os formatos previstos; se a conta fornecer um formato diferente, validar antes de aceitar.
 O script homologacao-acesso.php permite conferir e revogar exclusivamente o registro local identificado por homologacao-goburn-local. Nao executa pagamentos.
+
+## Rotacao e confirmacao de transporte
+A pagina administrativa integracoes.php permite renovar a chave, invalidando a URL anterior. Copie a URL nova somente para a Lastlink. Um teste autenticado registra somente o tipo de evento, horario UTC e hash da chave, em arquivo privado. O teste nao altera o banco nem confirma pagamento. A Lastlink usa dados ficticios no botao Testar; confirme o ID real pela integracao Astron Members, sem ativa-la. Se o token nativo da Lastlink estiver exposto, regenere-o na plataforma se disponivel. A chave GoBurn e independente.

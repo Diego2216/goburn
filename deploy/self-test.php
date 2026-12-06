@@ -42,4 +42,5 @@ assertCheck(count(adminMenu())===8 && adminMenu()['curation'][0]==='admin.php','
 assertCheck(str_contains(workspaceIcon('chart'),'<svg') && str_contains(workspaceIcon('chart'),'aria-hidden="true"'),'Icones locais acessiveis');
 assertCheck(integrationCheckoutValid('https://lastlink.com/p/C840E4FB4/checkout-payment') && !integrationCheckoutValid('https://lastlink.com.example.invalid/p/test'),'Checkout oficial');
 assertCheck(integrationProductValid('81606f20-5ef7-4d54-b420-6024a8f36046') && !integrationProductValid('C840E4FB4'),'ID do produto distinto da oferta');
+assertCheck(integrationTestReceipt(__DIR__.'/nonexistent-test-directory',str_repeat('a',64))===null,'Sem recibo nao ha teste confirmado');
 echo "TESTES LOCAIS OK: sem envio, pagamento ou alteracao do banco.\n";
