@@ -34,15 +34,15 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
 $row=query('SELECT source_url,rights_note,updated_at FROM creative_previews WHERE analysis_id=?',[$id])->fetch(PDO::FETCH_ASSOC);
 page('Prévia de criativo');
 ?>
-<nav><a href="admin.php?id=<?= $id ?>">Voltar à análise</a><a href="gestao.php">Gestão</a></nav>
+<nav aria-label="Navegação da página"><a href="admin.php?id=<?= $id ?>">Voltar à análise</a><a href="gestao.php">Gestão</a></nav>
 <h2><?= h($a['title']) ?></h2>
 <?php if ($error): ?><p role="alert"><?= h($error) ?></p><?php elseif(isset($_GET['saved'])): ?><p role="status">Alteração salva.</p><?php endif; ?>
 <p>Envie somente uma imagem própria ou cuja reprodução tenha sido autorizada. Disponibilidade pública de um anúncio não significa autorização de reprodução.</p>
-<?php if($row): ?><section><img class="creative-preview" src="midia.php?id=<?= $id ?>" alt="Prévia autorizada atual"><p><?= h($row['rights_note']) ?></p><form method="post"><?= csrf() ?><button name="action" value="remove">Remover prévia</button></form></section><?php endif; ?>
+<?php if($row): ?><section><img class="creative-preview" src="midia.php?id=<?= $id ?>" alt="Prévia autorizada atual"><p><?= h($row['rights_note']) ?></p><form method="post"><?= csrf() ?><button class="btn--ghost" name="action" value="remove">Remover prévia</button></form></section><?php endif; ?>
 <form method="post" enctype="multipart/form-data"><?= csrf() ?>
 <label>Imagem JPEG, PNG ou WebP (até 512 KB)<input type="file" name="preview" accept="image/jpeg,image/png,image/webp" required></label>
 <label>Fonte original HTTPS<input type="url" name="source_url" maxlength="2048" required value="<?= h($row['source_url'] ?? '') ?>"></label>
 <label>Registro da autorização ou licença<input name="rights_note" maxlength="240" required value="<?= h($row['rights_note'] ?? '') ?>"></label>
 <label class="creative-consent"><input type="checkbox" name="authorized" value="yes" required> Confirmo que tenho autorização para exibir esta imagem aos assinantes.</label>
-<button name="action" value="save">Salvar prévia</button>
+<button class="btn--primary" name="action" value="save">Salvar prévia</button>
 </form></main></body></html>

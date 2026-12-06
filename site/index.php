@@ -27,28 +27,25 @@ if (is_file($configPath)) {
 <meta name="theme-color" content="#090909">
 <link rel="icon" href="assets/goburn.webp">
 <title>GoBurn | Curadoria de anúncios</title>
-<link rel="stylesheet" href="assets/site.css">
+<meta name="description" content="Pesquise anúncios, analise ofertas e acompanhe contagens observadas por mercado."><meta property="og:title" content="GoBurn — Inteligência de anúncios"><meta property="og:description" content="Análises editoriais, fontes originais e históricos de atividade."><meta property="og:image" content="https://goburn.com.br/assets/goburn.webp"><link rel="stylesheet" href="assets/tokens.css"><link rel="stylesheet" href="assets/site.css">
 <link rel="stylesheet" href="assets/motion.css">
 <script src="assets/motion.js" defer></script>
 </head>
 <body>
 <?php brandHeader(); ?>
-<main>
+<main id="conteudo" tabindex="-1">
 <div class="hero motion-scene" data-network="hero">
 <canvas class="terrain" aria-hidden="true"></canvas>
 <div class="hero-copy">
 <p class="kicker">Inteligência de anúncios</p>
-<h1 data-motion-reveal>Encontre sinais.<br><em>Analise ofertas.</em></h1>
-<p class="intro">Uma central para pesquisar anúncios, acompanhar sua atividade e entender estratégias de venda antes de tomar decisões de tráfego.</p>
-<a class="button" href="#amostra">Explorar a curadoria <span aria-hidden="true">↓</span></a>
+<h1 data-motion-reveal>Pesquise anúncios.<br><em>Entenda as ofertas.</em></h1>
+<p class="intro">Análises editoriais, histórico por anunciante e fontes originais para orientar sua pesquisa antes de investir em tráfego.</p>
+<a class="button btn--primary" href="<?= $sample?'amostra.php':'#metodo' ?>"><?= $sample?'Ver uma análise completa':'Conhecer o método' ?></a>
 </div>
-<div class="mark-stage motion-parallax" aria-hidden="true"><i></i><img src="assets/goburn.webp" alt="" width="720" height="720" fetchpriority="high"></div>
+<div class="product-preview"><div class="preview-head"><img src="assets/goburn.webp" alt="" width="32" height="32"><strong>GoBurn</strong><small>Visão do produto</small></div><div class="preview-body"><aside aria-label="Exemplo de navegação"><span>Descobrir</span><span>Hoje</span><span>Favoritos</span><span>Radar de variações</span></aside><div><p class="preview-label">Pesquisa de ofertas</p><h2><?= $sample?h($sample['title']):'Análises e histórico' ?></h2><p><?= $sample?'Amostra pública disponível':'A curadoria inicial está em preparação.' ?></p><div class="preview-fields"><span>Nicho</span><span>Mercado</span><span>Estrutura</span></div><p class="preview-note">Amostra da estrutura da plataforma. Sem indicadores fictícios.</p></div></div></div>
 </div>
-<section class="landing-benefits" aria-labelledby="benefits"><p class="kicker">Seu processo de pesquisa</p><h2 id="benefits">Menos dispersão. Mais contexto.</h2><div class="landing-grid">
-<article class="panel"><small>01 / CURADORIA</small><h3>Entenda a oferta</h3><p>Análises editoriais com links para as fontes originais e classificação por nicho, idioma e estrutura de venda.</p></article>
-<article class="panel"><small>02 / RADAR</small><h3>Acompanhe atividade</h3><p>Compare contagens observadas no mesmo mercado e consulte históricos. Atividade de anúncios não é prova de vendas.</p></article>
-<article class="panel"><small>03 / ORGANIZAÇÃO</small><h3>Construa sua seleção</h3><p>Use filtros e favoritos para voltar às análises que fazem sentido para sua estratégia.</p></article>
-</div></section>
+<section class="method-strip" id="metodo"><span>Fonte original identificada</span><span>Contagem com data e mercado</span><span>Atividade não é venda</span></section>
+<section class="product-story"><div><p class="kicker">Seu processo de pesquisa</p><h2>Da pesquisa dispersa à análise organizada.</h2><p>Em vez de guardar links em várias abas e anotações, organize as referências por nicho, idioma e formato de venda.</p></div><div class="story-steps"><article><b>01</b><h3>Descubra</h3><p>Filtre análises editoriais e confira o anúncio original.</p></article><article><b>02</b><h3>Acompanhe</h3><p>Compare observações da mesma fonte e mercado.</p></article><article><b>03</b><h3>Organize</h3><p>Salve referências para consultar novamente.</p></article></div></section>
 <div class="cards">
 <section class="panel" id="amostra" aria-labelledby="sample">
 <h2 id="sample">Amostra da curadoria</h2>
@@ -56,24 +53,24 @@ if (is_file($configPath)) {
 <p>A consulta está temporariamente indisponível. Tente novamente em instantes.</p>
 <?php elseif ($sample): ?>
 <h3><?= h($sample['title']) ?></h3>
-<p class="analysis"><?= h($sample['editorial_text']) ?></p>
+<p class="analysis analysis-summary"><?= h($sample['editorial_text']) ?></p><a href="amostra.php">Ler análise completa</a>
 <?php if (filter_var($sample['source_url'], FILTER_VALIDATE_URL) && parse_url($sample['source_url'], PHP_URL_SCHEME) === 'https'): ?>
 <a href="<?= h($sample['source_url']) ?>">Consultar anúncio original ↗</a>
 <?php endif; ?>
 <?php else: ?>
-<p>A primeira análise está em preparação.</p>
+<p>Nenhuma análise pública publicada até o momento.</p><a href="#metodo">Conheça nosso método</a>
 <?php endif; ?>
 </section>
-<section class="panel"><h2>Assinatura GoBurn</h2><p>Acesse o catálogo de análises e consulte o anúncio original de cada oferta.</p>
+<section class="panel subscription-panel"><h2>Assinatura GoBurn</h2><p>Acesse o catálogo de análises e consulte o anúncio original de cada oferta.</p>
 <?php $offer = settings();
 if (!$unavailable && $offer['sales_enabled'] === true && is_file($configPath) && checkoutReady($offer)): ?>
-<a class="button" href="<?= h($offer['checkout_url']) ?>">Assinar · <?= h($offer['plan_label']) ?></a>
+<a class="button btn--primary" href="<?= h($offer['checkout_url']) ?>">Assinar · <?= h($offer['plan_label']) ?></a>
 <?php else: ?><p>Inscrições em preparação.</p><?php endif; ?></section>
-</div><section class="landing-benefits landing-faq"><h2>Perguntas frequentes</h2>
+</div><section class="landing-benefits landing-faq" id="perguntas"><h2>Perguntas frequentes</h2>
 <details><summary>A GoBurn garante vendas?</summary><p>Não. A plataforma organiza análises e observações para apoiar pesquisa. Resultados dependem de diversos fatores.</p></details>
 <details><summary>As contagens são em tempo real?</summary><p>Não. Cada contagem tem uma data de observação. A cobertura depende das fontes consultadas e da rotina editorial.</p></details>
-<details><summary>Como funciona o acesso?</summary><p>Após a liberação da assinatura, use o e-mail registrado na compra para receber um código de acesso.</p></details></section>
-<footer class="landing-footer">GoBurn · Inteligência de anúncios <a href="login.php">Área do assinante</a></footer></main>
+<details><summary>Como funciona o acesso?</summary><p>Após a liberação da assinatura, use o e-mail registrado na compra para receber um código de acesso.</p></details><details><summary>De onde vêm os dados?</summary><p>Da curadoria editorial e de consultas ou importações autorizadas, identificadas por fonte e data.</p></details></section>
+<footer class="landing-footer"><span>GoBurn · Inteligência de anúncios</span><nav aria-label="Informações do serviço"><a href="#metodo">Método</a><a href="#perguntas">Perguntas frequentes</a><a href="login.php">Entrar</a></nav><small>Condições comerciais, documentos legais e atendimento oficial serão disponibilizados antes da abertura das assinaturas.</small></footer></main>
 <script src="assets/terrain.js" defer></script>
 </body>
 </html>

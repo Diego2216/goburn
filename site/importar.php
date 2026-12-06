@@ -18,9 +18,9 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
 }
 page('Importar observações');
 ?>
-<nav><a href="gestao.php">Gestão</a><a href="historico.php">Registro manual</a></nav>
+<nav aria-label="Navegação da página"><a href="gestao.php">Gestão</a><a href="historico.php">Registro manual</a></nav>
 <p>Importação de contagens obtidas de fonte autorizada. O arquivo deve ter UTF-8, separador vírgula, no máximo 500 linhas de dados e horários UTC. A importação é atômica e não sobrescreve observações existentes. Use o mesmo rótulo e URL estável somente para contagens com metodologia e cobertura equivalentes.</p>
 <pre>page_id,market,observed_at,active_ads,source_label,source_url</pre>
 <?php if($error): ?><p role="alert"><?= h($error) ?></p><?php elseif($result!==null): ?><p role="status"><?= $result[1]===null?(int)$result[0].' linhas válidas. Nenhum dado gravado.':(int)$result[0].' registros importados; '.(int)$result[1].' já existentes.' ?></p><?php endif; ?>
-<form method="post" enctype="multipart/form-data"><?= csrf() ?><label>Arquivo CSV<input type="file" name="csv" accept=".csv,text/csv" required></label><label class="creative-consent"><input type="checkbox" name="authorized" value="yes" required> Confirmo autorização de coleta e uso dos dados conforme a fonte.</label><button name="action" value="validate">Validar arquivo</button> <button name="action" value="import">Importar registros</button></form>
+<form method="post" enctype="multipart/form-data"><?= csrf() ?><label>Arquivo CSV<input type="file" name="csv" accept=".csv,text/csv" required></label><label class="creative-consent"><input type="checkbox" name="authorized" value="yes" required> Confirmo autorização de coleta e uso dos dados conforme a fonte.</label><button class="btn--secondary" name="action" value="validate">Validar arquivo</button> <button class="btn--primary" name="action" value="import">Importar registros</button></form>
 </main></body></html>

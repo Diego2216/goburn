@@ -20,11 +20,11 @@ $q=substr(trim((string)($_GET['q'] ?? '')),0,180);
 $rows=query('SELECT p.page_id,ad.display_name,ad.updated_at FROM (SELECT page_id FROM advertisers UNION SELECT page_id FROM analyses WHERE page_id IS NOT NULL UNION SELECT page_id FROM observations) p LEFT JOIN advertisers ad ON ad.page_id=p.page_id WHERE p.page_id LIKE ? OR ad.display_name LIKE ? ORDER BY ad.display_name IS NULL,ad.display_name,p.page_id LIMIT 100',['%'.$q.'%','%'.$q.'%'])->fetchAll(PDO::FETCH_ASSOC);
 page('Anunciantes');
 ?>
-<nav><a href="gestao.php">Gestão</a><a href="admin.php">Curadoria</a><a href="painel.php">Central</a><a href="anunciantes.php">Novo anunciante</a></nav>
+<nav aria-label="Navegação da página"><a href="gestao.php">Gestão</a><a href="admin.php">Curadoria</a><a href="painel.php">Central</a><a href="anunciantes.php">Novo anunciante</a></nav>
 <?php if ($error): ?><p role="alert"><?= h($error) ?></p><?php elseif(isset($_GET['saved'])): ?><p role="status">Anunciante salvo.</p><?php endif; ?>
-<form method="post"><?= csrf() ?><label>ID da página na biblioteca de anúncios<input name="page_id" required pattern="[0-9]{1,64}" value="<?= h($id) ?>"></label><label>Nome do anunciante<input name="display_name" required maxlength="180" value="<?= h($name) ?>"></label><button>Salvar anunciante</button></form>
+<form method="post"><?= csrf() ?><label>ID da página na biblioteca de anúncios<input name="page_id" required pattern="[0-9]{1,64}" value="<?= h($id) ?>"></label><label>Nome do anunciante<input name="display_name" required maxlength="180" value="<?= h($name) ?>"></label><button class="btn--secondary">Salvar anunciante</button></form>
 <h2>Cadastro e páginas conhecidas</h2>
-<form method="get"><label>Buscar nome ou ID<input name="q" value="<?= h($q) ?>"></label><button>Buscar</button></form>
+<form method="get"><label>Buscar nome ou ID<input name="q" value="<?= h($q) ?>"></label><button class="btn--secondary">Buscar</button></form>
 <?php if (!$rows): ?><p>Nenhum anunciante registrado.</p><?php endif; ?>
 <div class="intel-grid"><?php foreach ($rows as $r): ?><section class="intel-card"><h2><?= h($r['display_name'] ?? 'Sem nome cadastrado') ?></h2><p>ID <?= h($r['page_id']) ?></p><div class="intel-actions"><a href="?page=<?= h($r['page_id']) ?>">Editar</a><a href="admin.php?page=<?= h($r['page_id']) ?>">Nova análise</a><a href="historico.php?page=<?= h($r['page_id']) ?>">Contagens</a></div></section><?php endforeach; ?></div>
 </main></body></html>

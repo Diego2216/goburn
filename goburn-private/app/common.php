@@ -89,16 +89,23 @@ function go(string $path): never
     exit;
 }
 
+function localDate(?string $value, string $format='d/m/Y H:i'): string {
+    if (!$value) return 'Sem registro';
+    return (new DateTimeImmutable($value,new DateTimeZone('UTC')))->setTimezone(new DateTimeZone('America/Sao_Paulo'))->format($format);
+}
+function motionControl(): string {
+    return '<label class="motion-control">Intensidade visual<select id="motion-mode"><option value="lite">Lite</option><option value="performance" selected>Performance</option><option value="ultra">Ultra</option></select></label>';
+}
 function brandHeader(): void
 {
-    echo '<header class="top"><a class="brand" href="./" aria-label="GoBurn, início"><img src="assets/goburn.webp" alt="" width="38" height="38">GoBurn</a><nav aria-label="Principal"><a class="section-link" href="./#amostra">Curadoria</a><a class="access-link" href="painel.php">Área do assinante <span aria-hidden="true">↗</span></a><label class="motion-control">Motion<select id="motion-mode" aria-label="Intensidade das animações"><option value="lite">Lite</option><option value="performance" selected>Performance</option><option value="ultra">Ultra</option></select></label></nav></header>';
+    echo '<a class="skip-link" href="#conteudo">Pular para o conteúdo</a><header class="top"><a class="brand" href="./" aria-label="GoBurn, início"><img src="assets/goburn.webp" alt="" width="38" height="38">GoBurn</a><nav aria-label="Principal"><a class="section-link" href="./#metodo">Como funciona</a><a class="section-link" href="./#amostra">Amostra</a><a class="section-link" href="./#perguntas">Perguntas</a><a class="access-link" href="'.(isset($_SESSION['email'])?'painel.php':'login.php').'">'.(isset($_SESSION['email'])?'Minha conta':'Entrar').'</a></nav></header>';
 }
 
 function page(string $title): void
 {
-    echo '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090909"><link rel="icon" href="assets/goburn.webp"><title>'.h($title).' | GoBurn</title><link rel="stylesheet" href="assets/site.css"><link rel="stylesheet" href="assets/motion.css"><script src="assets/motion.js" defer></script></head><body>';
+    echo '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090909"><link rel="icon" href="assets/goburn.webp"><title>'.h($title).' | GoBurn</title><link rel="stylesheet" href="assets/tokens.css"><link rel="stylesheet" href="assets/site.css"><link rel="stylesheet" href="assets/motion.css"><script src="assets/motion.js" defer></script><script src="assets/ui.js" defer></script></head><body>';
     brandHeader();
-    echo '<main class="inside"><h1>'.h($title).'</h1>';
+    echo '<main class="inside" id="conteudo" tabindex="-1"><h1>'.h($title).'</h1>';
 }
 
 set_exception_handler(static function (Throwable $e): void {
