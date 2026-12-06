@@ -58,3 +58,13 @@ Teste observações da mesma página e mercado com duas fontes diferentes. Confi
 - --apply realiza backup, copia apenas site e app e verifica a Home. Se falhar, pausa o deploy e tenta restaurar arquivos anteriores (novos arquivos não são apagados). --rollback NOME_BACKUP restaura arquivos anteriores e pausa a automação. Revise os arquivos novos antes de retomar com --apply. Conserva cinco backups bem-sucedidos, preserva os com falhas. --auto limita o log a aproximadamente 256 KB mais um arquivo rotacionado.
 - Agendamento local sugerido: a cada cinco minutos, bash ~/goburn-publicar.sh --auto. Não substitua tarefas já existentes no crontab. Não ative antes de validar --apply.
 - Configure SMTP com configure-smtp.php usando senha digitada sem eco no terminal, nunca no GitHub. smtp-test.php permite testar entrega sem criar código válido no banco. HTTPS continua obrigatório para autenticação.
+
+## Configuracao Lastlink (somente CLI, fora da raiz web)
+- /usr/bin/php8.5 ~/goburn-deploy/configure-lastlink.php ~/private --status
+- /usr/bin/php8.5 ~/goburn-deploy/configure-lastlink.php ~/private --configure
+  Informe ID UUID real do produto, URL HTTPS oficial lastlink.com/p/... e descricao comercial aprovada. Preserva os demais campos e a chave existente; cria backup privado, grava atomicamente e nao habilita vendas.
+- /usr/bin/php8.5 ~/goburn-deploy/configure-lastlink.php ~/private --webhook-url
+  Copie a URL somente para o painel Lastlink. Nao cole a saida em chats.
+- /usr/bin/php8.5 ~/goburn-deploy/homologacao-acesso.php ~/private --status
+  Depois de testar login, use --revoke para revogar exclusivamente o registro local de homologacao (sem excluir registros nem alterar pagamento). Teste o bloqueio da sessao ja aberta.
+- SMTP registra apenas tempo total de transporte em ms e codigo de retorno, sem destinatarios, senhas ou codigos. Compare o tempo de aceitacao com o horario de recebimento no Gmail.
