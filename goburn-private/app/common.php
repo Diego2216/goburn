@@ -96,14 +96,21 @@ function localDate(?string $value, string $format='d/m/Y H:i'): string {
 function motionControl(): string {
     return '<label class="motion-control">Intensidade visual<select id="motion-mode"><option value="lite">Lite</option><option value="performance" selected>Performance</option><option value="ultra">Ultra</option></select></label>';
 }
+function assetUrl(string $relative): string
+{
+    $file = GOBURN_PUBLIC_ROOT.'/'.$relative;
+    $hash = is_file($file) ? hash_file('sha256', $file) : false;
+    return h($relative.($hash !== false ? '?v='.substr($hash, 0, 16) : ''));
+}
+
 function brandHeader(): void
 {
-    echo '<a class="skip-link" href="#conteudo">Pular para o conteúdo</a><header class="top"><a class="brand" href="./" aria-label="GoBurn, início"><img src="assets/goburn.webp" alt="" width="38" height="38">GoBurn</a><nav aria-label="Principal"><a class="section-link" href="./#metodo">Como funciona</a><a class="section-link" href="./#amostra">Amostra</a><a class="section-link" href="./#perguntas">Perguntas</a><a class="access-link" href="'.(isset($_SESSION['email'])?'painel.php':'login.php').'">'.(isset($_SESSION['email'])?'Minha conta':'Entrar').'</a></nav></header>';
+    echo '<a class="skip-link" href="#conteudo">Pular para o conteúdo</a><header class="top"><a class="brand" href="./" aria-label="GoBurn, início"><img src="'.assetUrl('assets/goburn.webp').'" alt="" width="38" height="38">GoBurn</a><nav aria-label="Principal"><a class="section-link" href="./#metodo">Como funciona</a><a class="section-link" href="./#amostra">Amostra</a><a class="section-link" href="./#perguntas">Perguntas</a><a class="access-link" href="'.(isset($_SESSION['email'])?'painel.php':'login.php').'">'.(isset($_SESSION['email'])?'Minha conta':'Entrar').'</a></nav></header>';
 }
 
 function page(string $title): void
 {
-    echo '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090909"><link rel="icon" href="assets/goburn.webp"><title>'.h($title).' | GoBurn</title><link rel="stylesheet" href="assets/tokens.css"><link rel="stylesheet" href="assets/site.css"><link rel="stylesheet" href="assets/motion.css"><script src="assets/motion.js" defer></script><script src="assets/ui.js" defer></script></head><body>';
+    echo '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090909"><link rel="icon" href="'.assetUrl('assets/goburn.webp').'"><title>'.h($title).' | GoBurn</title><link rel="stylesheet" href="'.assetUrl('assets/tokens.css').'"><link rel="stylesheet" href="'.assetUrl('assets/site.css').'"><link rel="stylesheet" href="'.assetUrl('assets/motion.css').'"><script src="'.assetUrl('assets/motion.js').'" defer></script><script src="'.assetUrl('assets/ui.js').'" defer></script></head><body>';
     brandHeader();
     echo '<main class="inside" id="conteudo" tabindex="-1"><h1>'.h($title).'</h1>';
 }
