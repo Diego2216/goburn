@@ -1,4 +1,4 @@
-# GoBurn — pacote candidato à homologação V2
-Origem: 9b0835f38c82ee5be02e7bb2a758218c91985f61
+# GoBurn V2 — homologação com Motion Engine
+Origem: bed52b20b1512d0ac860b6eebcac5f999a586d29
 
-Não publicar diretamente em produção. Testes MySQL/HTTP pendentes. Em cópia de homologação, fazer backup e aplicar somente migrações 004, 005, 006 se 001–003 já estiverem instaladas. Preservar /home/goburn1/private/config/database.php, service.php e public_html/_location.php. Manter sales_enabled=false. A pasta goburn-private/ do pacote corresponde à pasta privada já configurada; não crie outra nem a exponha na web. Nunca enviar sql/ ou documentação à raiz web.
+Pacote candidato, não publicar em produção antes dos testes PHP/MySQL e de navegador. Motion Engine usa CSS/Canvas/SVG, sem nova migração nem CDN. Para instalação existente com 001–003, fazer backup e aplicar somente 004–006 em homologação. Preservar /home/goburn1/private/config/database.php, service.php e public_html/_location.php. Manter sales_enabled=false. A pasta goburn-private/ corresponde à pasta privada existente. Não publicar SQL, documentação ou arquivos privados na raiz web.

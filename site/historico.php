@@ -69,7 +69,7 @@ foreach ($dailyRows as $d) {
 </div>
 <div class="intel-chart"><svg viewBox="0 0 720 230" role="img" aria-label="Histórico de anúncios ativos: <?= h($market) ?>">
 <?php foreach ([28,70,112,154,196] as $i=>$y): ?><line x1="48" y1="<?= $y ?>" x2="692" y2="<?= $y ?>" stroke="#444" stroke-dasharray="4 4"/><text x="40" y="<?= $y+4 ?>" text-anchor="end" fill="#bbb" font-size="12"><?= number_format($peak*(4-$i)/4,0,',','.') ?></text><?php endforeach; ?>
-<polyline points="<?= h(implode(' ',array_map(static fn($p)=>sprintf('%.2F,%.2F',$p[0],$p[1]),$points))) ?>" fill="none" stroke="#fa1839" stroke-width="3" stroke-linejoin="round"/>
+<polyline class="motion-chart-line" pathLength="1" points="<?= h(implode(' ',array_map(static fn($p)=>sprintf('%.2F,%.2F',$p[0],$p[1]),$points))) ?>" fill="none" stroke="#fa1839" stroke-width="3" stroke-linejoin="round"/>
 <?php foreach ($points as $i=>$p): ?><circle cx="<?= sprintf('%.2F',$p[0]) ?>" cy="<?= sprintf('%.2F',$p[1]) ?>" r="4" fill="#fa1839"><title><?= h($dailyRows[$i]['observed_at']) ?>: <?= $values[$i] ?> anúncios</title></circle><?php endforeach; ?>
 <text x="48" y="220" fill="#bbb" font-size="12"><?= gmdate('d/m',$start) ?></text><text x="692" y="220" text-anchor="end" fill="#bbb" font-size="12"><?= gmdate('d/m') ?></text>
 </svg><p class="intel-note">Última observação de cada dia registrado; dias sem dados não são zeros. Linhas conectam observações, não estimam contagens intermediárias.</p></div>

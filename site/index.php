@@ -28,19 +28,21 @@ if (is_file($configPath)) {
 <link rel="icon" href="assets/goburn.webp">
 <title>GoBurn | Curadoria de anúncios</title>
 <link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/motion.css">
+<script src="assets/motion.js" defer></script>
 </head>
 <body>
 <?php brandHeader(); ?>
 <main>
-<div class="hero">
+<div class="hero motion-scene" data-network="hero">
 <canvas class="terrain" aria-hidden="true"></canvas>
 <div class="hero-copy">
 <p class="kicker">Inteligência de anúncios</p>
-<h1>Encontre sinais.<br><em>Analise ofertas.</em></h1>
+<h1 data-motion-reveal>Encontre sinais.<br><em>Analise ofertas.</em></h1>
 <p class="intro">Uma central para pesquisar anúncios, acompanhar sua atividade e entender estratégias de venda antes de tomar decisões de tráfego.</p>
 <a class="button" href="#amostra">Explorar a curadoria <span aria-hidden="true">↓</span></a>
 </div>
-<div class="mark-stage" aria-hidden="true"><i></i><img src="assets/goburn.webp" alt="" width="720" height="720" fetchpriority="high"></div>
+<div class="mark-stage motion-parallax" aria-hidden="true"><i></i><img src="assets/goburn.webp" alt="" width="720" height="720" fetchpriority="high"></div>
 </div>
 <section class="landing-benefits" aria-labelledby="benefits"><p class="kicker">Seu processo de pesquisa</p><h2 id="benefits">Menos dispersão. Mais contexto.</h2><div class="landing-grid">
 <article class="panel"><small>01 / CURADORIA</small><h3>Entenda a oferta</h3><p>Análises editoriais com links para as fontes originais e classificação por nicho, idioma e estrutura de venda.</p></article>
