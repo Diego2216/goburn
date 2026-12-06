@@ -21,7 +21,7 @@ page('Gestão GoBurn');
 <div class="intel-shell">
 <aside class="intel-nav" aria-label="Administração"><p class="kicker">Admin control</p>
 <a class="<?= $view==='overview'?'current':'' ?>" href="gestao.php">Visão geral</a><a class="<?= $view==='members'?'current':'' ?>" href="?view=members">Assinantes</a>
-<a href="admin.php">Curadoria e ofertas</a><a href="anunciantes.php">Anunciantes</a><a href="historico.php">Registrar contagens</a><a href="painel.php">Central do assinante</a>
+<a href="admin.php">Curadoria e ofertas</a><a href="anunciantes.php">Anunciantes</a><a href="historico.php">Registrar contagens</a><a href="importar.php">Importar CSV</a><a href="painel.php">Central do assinante</a>
 <form method="post" action="login.php"><?= csrf() ?><button name="action" value="logout">Sair</button></form></aside>
 <div class="intel-content">
 <?php if ($view==='overview'): ?>

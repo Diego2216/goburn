@@ -34,7 +34,7 @@ $latest = "LEFT JOIN observations o ON o.page_id=a.page_id AND o.market=? AND o.
 $stats = query("SELECT COUNT(DISTINCT a.page_id) AS pages, COUNT(DISTINCT CASE WHEN o.active_ads IS NOT NULL THEN a.page_id END) AS measured, MAX(o.observed_at) AS last_checked FROM analyses a $latest WHERE a.published_at<=UTC_TIMESTAMP()",[$market])->fetch(PDO::FETCH_ASSOC);
 $total = query("SELECT SUM(t.active_ads) FROM (SELECT DISTINCT a.page_id,o.active_ads FROM analyses a $latest WHERE a.published_at<=UTC_TIMESTAMP() AND o.active_ads IS NOT NULL) t",[$market])->fetchColumn();
 if ($view==='radar') $sort='growth';
-$order = match($sort) {'growth'=>'previous_count IS NULL,(CAST(o.active_ads AS SIGNED)-CAST((SELECT prev.active_ads FROM observations prev WHERE prev.page_id=o.page_id AND prev.market=o.market AND prev.observed_at<o.observed_at ORDER BY prev.observed_at DESC LIMIT 1) AS SIGNED)) DESC,a.id DESC','count'=>'o.active_ads IS NULL,o.active_ads DESC,a.published_at DESC,a.id DESC','name'=>'a.title ASC,a.id DESC',default=>'a.published_at DESC,a.id DESC'};
+$order = match($sort) {'growth'=>'growth_delta DESC,a.id DESC','count'=>'o.active_ads IS NULL,o.active_ads DESC,a.published_at DESC,a.id DESC','name'=>'a.title ASC,a.id DESC',default=>'a.published_at DESC,a.id DESC'};
 $daily = $view==='daily' ? ' AND a.published_at>=UTC_DATE()' : '';
 $where="a.published_at<=UTC_TIMESTAMP() $daily AND (a.title LIKE ? OR a.editorial_text LIKE ? OR a.page_id LIKE ? OR ad.display_name LIKE ?)";
 $params=[$email,$market,'%'.$search.'%','%'.$search.'%','%'.$search.'%','%'.$search.'%'];
@@ -45,7 +45,7 @@ if ($view==='favorites') $where.=' AND fav.analysis_id IS NOT NULL';
 $previous="(SELECT prev.active_ads FROM observations prev WHERE prev.page_id=o.page_id AND prev.market=o.market AND prev.observed_at<o.observed_at ORDER BY prev.observed_at DESC LIMIT 1)";
 if ($view==='radar') $where.=" AND o.active_ads>$previous";
 $rows = $view==='profile' ? [] : query("SELECT a.id,a.title,a.editorial_text,a.source_url,a.page_id,a.published_at,a.niche,a.language_code,a.offer_market,a.funnel_type,a.product_type,ad.display_name,o.active_ads,o.observed_at,fav.analysis_id AS favorite,cp.analysis_id AS has_preview,cp.source_url AS preview_source,
-    $previous AS previous_count
+    $previous AS previous_count,CAST(o.active_ads AS SIGNED)-CAST($previous AS SIGNED) AS growth_delta
     FROM analyses a LEFT JOIN advertisers ad ON ad.page_id=a.page_id LEFT JOIN favorites fav ON fav.analysis_id=a.id AND fav.email=? LEFT JOIN creative_previews cp ON cp.analysis_id=a.id $latest WHERE $where
     ORDER BY $order LIMIT 21 OFFSET $offset",$params)->fetchAll(PDO::FETCH_ASSOC);
 $niches=query("SELECT DISTINCT niche FROM analyses WHERE published_at<=UTC_TIMESTAMP() AND niche<>'' ORDER BY niche LIMIT 200")->fetchAll(PDO::FETCH_COLUMN);
@@ -74,7 +74,7 @@ page('Central de inteligência');
 <div class="intel-metric"><small>Páginas com contagem · <?= h($market) ?></small><strong><?= (int)$stats['measured'] ?></strong></div>
 <div class="intel-metric"><small>Últimas contagens somadas · <?= h($market) ?></small><strong><?= $total===null?'—':number_format((int)$total,0,',','.') ?></strong></div>
 </div>
-<p class="intel-note">Último registro: <?= h($stats['last_checked'] ?? 'Nenhuma observação') ?><?= $stats['last_checked']?' UTC':'' ?>. Contagens manuais, não estimativas de vendas nem monitoramento em tempo real.</p>
+<p class="intel-note">Último registro: <?= h($stats['last_checked'] ?? 'Nenhuma observação') ?><?= $stats['last_checked']?' UTC':'' ?>. Contagens registradas manualmente ou importadas de fontes autorizadas; não são estimativas de vendas nem monitoramento em tempo real.</p>
 <form method="get" class="intel-controls">
 <input type="hidden" name="view" value="<?= h($view) ?>">
 <label>Buscar anunciante, título ou ID<input type="search" name="q" value="<?= h($search) ?>"></label>

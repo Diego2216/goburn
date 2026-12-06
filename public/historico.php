@@ -40,7 +40,7 @@ if ($validPage):
     $dailyRows=query("SELECT o.observed_at,o.active_ads FROM observations o JOIN (
         SELECT MAX(observed_at) AS last_at FROM observations WHERE page_id=? AND market=? AND observed_at>=UTC_DATE()-INTERVAL ".($days-1)." DAY AND observed_at<=UTC_TIMESTAMP() GROUP BY DATE(observed_at)
     ) d ON d.last_at=o.observed_at WHERE o.page_id=? AND o.market=? ORDER BY o.observed_at",[$pageId,$market,$pageId,$market])->fetchAll(PDO::FETCH_ASSOC);
-    $sql = 'SELECT market,observed_at,active_ads FROM observations WHERE page_id=?';
+    $sql = 'SELECT market,observed_at,active_ads,source_label,source_url FROM observations WHERE page_id=?';
     $args = [$pageId];
     $sql .= ' AND market=? AND observed_at>=UTC_DATE()-INTERVAL '.($days-1).' DAY AND observed_at<=UTC_TIMESTAMP()'; $args[]=$market;
     $rows=query($sql.' ORDER BY observed_at DESC,market LIMIT 100',$args)->fetchAll(PDO::FETCH_ASSOC);
@@ -72,6 +72,6 @@ foreach ($dailyRows as $d) {
 <?php endif; ?>
 <h2>Registros do período (até 100)</h2>
 <?php if (!$rows): ?><p>Nenhuma observação registrada para esta consulta.</p><?php else: ?>
-<table><thead><tr><th>Consulta (UTC)</th><th>Mercado</th><th>Anúncios ativos</th></tr></thead><tbody>
-<?php foreach ($rows as $row): ?><tr><td><?= h($row['observed_at']) ?></td><td><?= h($row['market']) ?></td><td><?= (int)$row['active_ads'] ?></td></tr><?php endforeach; ?>
+<table><thead><tr><th>Consulta (UTC)</th><th>Mercado</th><th>Anúncios ativos</th><th>Fonte</th></tr></thead><tbody>
+<?php foreach ($rows as $row): ?><tr><td><?= h($row['observed_at']) ?></td><td><?= h($row['market']) ?></td><td><?= (int)$row['active_ads'] ?></td><td><?= h($row['source_label']) ?><?php if($row['source_url'] && parse_url($row['source_url'],PHP_URL_SCHEME)==='https'): ?> <a href="<?= h($row['source_url']) ?>" target="_blank" rel="noopener noreferrer">Consultar</a><?php endif; ?></td></tr><?php endforeach; ?>
 </tbody></table><?php endif; endif; ?></main></body></html>

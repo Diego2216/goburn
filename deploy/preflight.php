@@ -21,7 +21,7 @@ if (is_file($root.'/app/common.php')) {
         check(checkoutReady($cfg), 'Configuração de checkout, produto, webhook e e-mails');
         check($cfg['sales_enabled'] === false, 'Vendas desabilitadas durante homologação');
         foreach (['analyses'=> 'id,title,editorial_text,source_url,visibility,published_at,page_id,niche,language_code,offer_market,funnel_type,product_type',
-                  'observations'=>'page_id,market,observed_at,active_ads',
+                  'observations'=>'page_id,market,observed_at,active_ads,source_label,source_url',
                   'entitlements'=>'subscription_id,email,active,effective_at',
                   'login_codes'=>'email,digest,issued_at,attempts',
                   'advertisers'=>'page_id,display_name,updated_at',
