@@ -1,0 +1,3 @@
+# GoBurn — pacote candidato de homologação
+Origem: 173d0461b012dacc033b0606ba9206f104df0a25
+Não publique diretamente em produção. Faça backup dos arquivos e banco. Em uma instalação que já recebeu 001–003, aplique somente 004, 005 e 006 em homologação, nessa ordem. Preserve /home/goburn1/private/config/database.php, service.php e public_html/_location.php. O diretório goburn-private do pacote corresponde à pasta private já criada. Não exponha SQL nem arquivos privados em public_html. Vendas devem continuar desabilitadas. Testes unitários locais de CSV e criativos aprovados (PHP 8.4); testes integrados PHP 8.3/MySQL/Lastlink ainda pendentes. GitHub Actions apresentou startup_failure. Não é uma release de produção.
