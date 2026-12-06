@@ -72,17 +72,13 @@
   const panels=[...document.querySelectorAll('.panel,.intel-card,.intel-metric')];
   if(fine.matches)panels.filter(el=>el.closest('.hero,.subscription-panel')).forEach(el=>{
     let raf=0,xy=null;
-    el.addEventListener('pointermove',e=>{if(!active()||e.pointerType==='touch')return;xy={x:e.clientX,y:e.clientY};if(raf)return;raf=requestAnimationFrame(()=>{raf=0;if(!xy||!active())return;const r=el.getBoundingClientRect(),x=xy.x-r.left,y=xy.y-r.top;el.style.setProperty('--gb-x',x+'px');el.style.setProperty('--gb-y',y+'px');if(mode==='ultra'&&el.matches('.unused-tilt')){el.style.setProperty('--gb-rx',((.5-y/r.height)*4)+'deg');el.style.setProperty('--gb-ry',((x/r.width-.5)*4)+'deg');el.style.setProperty('--gb-lift','-2px')}})});
+    el.addEventListener('pointermove',e=>{if(!active()||e.pointerType==='touch')return;xy={x:e.clientX,y:e.clientY};if(raf)return;raf=requestAnimationFrame(()=>{raf=0;if(!xy||!active())return;const r=el.getBoundingClientRect(),x=xy.x-r.left,y=xy.y-r.top;el.style.setProperty('--gb-x',x+'px');el.style.setProperty('--gb-y',y+'px');})});
     el.addEventListener('pointerleave',()=>{xy=null;if(raf)cancelAnimationFrame(raf);raf=0;['--gb-x','--gb-y','--gb-rx','--gb-ry','--gb-lift'].forEach(k=>el.style.removeProperty(k));});
-  });
-  if(fine.matches)document.querySelectorAll('.unused-magnetic-button').forEach(el=>{
-    el.addEventListener('pointermove',e=>{if(mode!=='ultra'||!active())return;const r=el.getBoundingClientRect();el.style.setProperty('--gb-mx',((e.clientX-r.left-r.width/2)*.06)+'px');el.style.setProperty('--gb-my',((e.clientY-r.top-r.height/2)*.1)+'px')});
-    el.addEventListener('pointerleave',()=>{el.style.removeProperty('--gb-mx');el.style.removeProperty('--gb-my')});
   });
   // Reveal only on entry. Content stays visible if JS or observers are unavailable.
   const reveal=el=>{if(!active())return;el.classList.add(el.matches('[data-motion-reveal]')?'gb-reveal':'gb-enter');el.addEventListener('animationend',()=>el.classList.remove('gb-enter','gb-reveal'),{once:true})};
   const entries=[...document.querySelectorAll('[data-motion-reveal],.landing-grid .panel,.intel-grid .intel-card,.intel-metric')];
-  if('IntersectionObserver'in window){const io=new IntersectionObserver(items=>items.forEach((x,i)=>{if(x.isIntersecting){x.target.style.setProperty('--gb-delay',Math.min(i,5)*45+'ms');reveal(x.target);io.unobserve(x.target)}}),{threshold:.12});entries.forEach(el=>io.observe(el));}
+  if('IntersectionObserver'in window){const io=new IntersectionObserver(items=>items.forEach((x,i)=>{if(x.isIntersecting){x.target.style.setProperty('--gb-delay',Math.min(i,7)*40+'ms');reveal(x.target);io.unobserve(x.target)}}),{threshold:.12});entries.forEach(el=>io.observe(el));}
   else entries.forEach(reveal);
   // Animate only numeric server-rendered values. Preserve exact displayed value and accessible label.
   const numbers=[...document.querySelectorAll('.intel-metric strong,.intel-count strong')];

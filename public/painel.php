@@ -58,11 +58,11 @@ page('Central de inteligência');
 <div class="intel-shell">
 <nav class="intel-nav" aria-label="Navegação do assinante">
 <p class="kicker">Área do assinante</p>
-<a class="<?= $view==='dashboard'?'current':'' ?>" href="<?= h(navUrl('dashboard',$market)) ?>">Descobrir</a>
-<a class="<?= $view==='daily'?'current':'' ?>" href="<?= h(navUrl('daily',$market)) ?>">Hoje</a>
-<a class="<?= $view==='favorites'?'current':'' ?>" href="<?= h(navUrl('favorites',$market)) ?>">Favoritos</a>
-<a class="<?= $view==='radar'?'current':'' ?>" href="<?= h(navUrl('radar',$market)) ?>">Radar de variações</a>
-<a class="<?= $view==='profile'?'current':'' ?>" href="<?= h(navUrl('profile',$market)) ?>">Conta</a>
+<a class="<?= $view==='dashboard'?'current':'' ?>" <?= $view==='dashboard'?'aria-current="page"':'' ?> href="<?= h(navUrl('dashboard',$market)) ?>">Descobrir</a>
+<a class="<?= $view==='daily'?'current':'' ?>" <?= $view==='daily'?'aria-current="page"':'' ?> href="<?= h(navUrl('daily',$market)) ?>">Hoje</a>
+<a class="<?= $view==='favorites'?'current':'' ?>" <?= $view==='favorites'?'aria-current="page"':'' ?> href="<?= h(navUrl('favorites',$market)) ?>">Favoritos</a>
+<a class="<?= $view==='radar'?'current':'' ?>" <?= $view==='radar'?'aria-current="page"':'' ?> href="<?= h(navUrl('radar',$market)) ?>">Radar de variações</a>
+<a class="<?= $view==='profile'?'current':'' ?>" <?= $view==='profile'?'aria-current="page"':'' ?> href="<?= h(navUrl('profile',$market)) ?>">Conta</a>
 <?php if ($role==='admin'): ?><a href="gestao.php">Gestão</a><a href="admin.php">Administrar análises</a><a href="anunciantes.php">Anunciantes</a><a href="historico.php">Registrar contagem</a><?php endif; ?>
 <form method="post" action="login.php"><?= csrf() ?><button class="btn--ghost" name="action" value="logout">Sair</button></form>
 </nav>

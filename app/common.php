@@ -98,7 +98,7 @@ function motionControl(): string {
 }
 function brandHeader(): void
 {
-    echo '<a class="skip-link" href="#conteudo">Pular para o conteúdo</a><header class="top"><a class="brand" href="./" aria-label="GoBurn, início"><img src="assets/goburn.webp" alt="" width="38" height="38">GoBurn</a><nav aria-label="Principal"><a class="section-link" href="./#metodo">Como funciona</a><a class="section-link" href="./#amostra">Amostra</a><a class="section-link" href="./#perguntas">Perguntas</a><a class="access-link" href="login.php">Entrar</a></nav></header>';
+    echo '<a class="skip-link" href="#conteudo">Pular para o conteúdo</a><header class="top"><a class="brand" href="./" aria-label="GoBurn, início"><img src="assets/goburn.webp" alt="" width="38" height="38">GoBurn</a><nav aria-label="Principal"><a class="section-link" href="./#metodo">Como funciona</a><a class="section-link" href="./#amostra">Amostra</a><a class="section-link" href="./#perguntas">Perguntas</a><a class="access-link" href="'.(isset($_SESSION['email'])?'painel.php':'login.php').'">'.(isset($_SESSION['email'])?'Minha conta':'Entrar').'</a></nav></header>';
 }
 
 function page(string $title): void

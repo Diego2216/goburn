@@ -38,14 +38,14 @@ page('Histórico');
 if ($validPage):
     $availableMarkets=query('SELECT DISTINCT market FROM observations WHERE page_id=? ORDER BY market',[$pageId])->fetchAll(PDO::FETCH_COLUMN);
     if (!$validMarket) $market=$availableMarkets[0] ?? 'BR';
-    $series=query("SELECT source_label,source_url FROM observations WHERE page_id=? AND market=? AND observed_at>=UTC_DATE()-INTERVAL ".($days-1)." DAY AND observed_at<=UTC_TIMESTAMP() ORDER BY observed_at DESC LIMIT 1",[$pageId,$market])->fetch(PDO::FETCH_ASSOC);
+    $localStart=(new DateTimeImmutable('today',new DateTimeZone('America/Sao_Paulo')))->modify('-'.($days-1).' days');
+    $startUtc=$localStart->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s');
+    $series=query("SELECT source_label,source_url FROM observations WHERE page_id=? AND market=? AND observed_at>=? AND observed_at<=UTC_TIMESTAMP() ORDER BY observed_at DESC LIMIT 1",[$pageId,$market,$startUtc])->fetch(PDO::FETCH_ASSOC);
+    // Brasília day boundaries: fixed UTC-03:00 for the current 90-day window; no timezone tables required.
     $dailyRows=$series ? query("SELECT o.observed_at,o.active_ads FROM observations o JOIN (
-        SELECT MAX(observed_at) AS last_at FROM observations WHERE page_id=? AND market=? AND BINARY source_label=BINARY ? AND (BINARY source_url <=> BINARY ?) AND observed_at>=UTC_DATE()-INTERVAL ".($days-1)." DAY AND observed_at<=UTC_TIMESTAMP() GROUP BY DATE(observed_at)
-    ) d ON d.last_at=o.observed_at WHERE o.page_id=? AND o.market=? ORDER BY o.observed_at",[$pageId,$market,$series['source_label'],$series['source_url'],$pageId,$market])->fetchAll(PDO::FETCH_ASSOC) : [];
-    $sql = 'SELECT market,observed_at,active_ads,source_label,source_url FROM observations WHERE page_id=?';
-    $args = [$pageId];
-    $sql .= ' AND market=? AND observed_at>=UTC_DATE()-INTERVAL '.($days-1).' DAY AND observed_at<=UTC_TIMESTAMP()'; $args[]=$market;
-    $rows=query($sql.' ORDER BY observed_at DESC,market LIMIT 100',$args)->fetchAll(PDO::FETCH_ASSOC);
+        SELECT MAX(observed_at) AS last_at FROM observations WHERE page_id=? AND market=? AND BINARY source_label=BINARY ? AND (BINARY source_url <=> BINARY ?) AND observed_at>=? AND observed_at<=UTC_TIMESTAMP() GROUP BY DATE(DATE_SUB(observed_at,INTERVAL 3 HOUR))
+    ) d ON d.last_at=o.observed_at WHERE o.page_id=? AND o.market=? ORDER BY o.observed_at",[$pageId,$market,$series['source_label'],$series['source_url'],$startUtc,$pageId,$market])->fetchAll(PDO::FETCH_ASSOC) : [];
+    $rows=query('SELECT market,observed_at,active_ads,source_label,source_url FROM observations WHERE page_id=? AND market=? AND observed_at>=? AND observed_at<=UTC_TIMESTAMP() ORDER BY observed_at DESC,market LIMIT 100',[$pageId,$market,$startUtc])->fetchAll(PDO::FETCH_ASSOC);
 ?>
 <form method="get"><input type="hidden" name="page" value="<?= h($pageId) ?>"><label>Filtrar por mercado<input name="market" maxlength="3" value="<?= h($market) ?>"></label><label>Período<select name="days"><?php foreach ([7,14,30,90] as $d): ?><option value="<?= $d ?>" <?= $d===$days?'selected':'' ?>><?= $d ?> dias</option><?php endforeach; ?></select></label><button class="btn--secondary">Filtrar</button></form>
 <?php $advertiserName=query('SELECT display_name FROM advertisers WHERE page_id=?',[$pageId])->fetchColumn(); ?><h2><?= h($advertiserName ?: 'Página '.$pageId) ?> · <?= h($market) ?></h2>
@@ -54,12 +54,12 @@ if ($validPage):
 <?php
 $values=array_map('intval',array_column($dailyRows,'active_ads'));
 $peak=max($values); $avg=array_sum($values)/count($values);
-$start=strtotime(gmdate('Y-m-d').' UTC')-($days-1)*86400;
+$start=strtotime($localStart->format('Y-m-d').' UTC');
 $points=[]; $segments=[]; $segment=[]; $prevDay=null;
 foreach ($dailyRows as $d) {
-    $x=48+($days>1?((strtotime(substr($d['observed_at'],0,10).' UTC')-$start)/86400)/($days-1)*644:0);
+    $x=48+($days>1?((strtotime(localDate($d['observed_at'],'Y-m-d').' UTC')-$start)/86400)/($days-1)*644:0);
     $y=196-($peak>0?(int)$d['active_ads']/$peak*168:0);
-    $day=substr($d['observed_at'],0,10); $stamp=strtotime($day.' UTC');
+    $day=localDate($d['observed_at'],'Y-m-d'); $stamp=strtotime($day.' UTC');
     if($prevDay!==null && $stamp-$prevDay>86400){$segments[]=$segment;$segment=[];}
     $segment[]=[$x,$y];$points[]=[$x,$y];$prevDay=$stamp;
 }
@@ -73,8 +73,8 @@ if($segment)$segments[]=$segment;
 <div class="intel-chart"><svg viewBox="0 0 720 230" role="img" aria-label="Histórico de anúncios ativos: <?= h($market) ?>">
 <?php foreach ([28,70,112,154,196] as $i=>$y): ?><line x1="48" y1="<?= $y ?>" x2="692" y2="<?= $y ?>" stroke="#444" stroke-dasharray="4 4"/><text x="40" y="<?= $y+4 ?>" text-anchor="end" fill="#bbb" font-size="12"><?= number_format($peak*(4-$i)/4,0,',','.') ?></text><?php endforeach; ?>
 <?php foreach($segments as $seg): if(count($seg)>1): ?><polyline class="motion-chart-line" pathLength="1" points="<?= h(implode(' ',array_map(static fn($p)=>sprintf('%.2F,%.2F',$p[0],$p[1]),$seg))) ?>" fill="none" stroke="#fa1839" stroke-width="3" stroke-linejoin="round"/><?php endif; endforeach; ?>
-<?php foreach ($points as $i=>$p): ?><circle cx="<?= sprintf('%.2F',$p[0]) ?>" cy="<?= sprintf('%.2F',$p[1]) ?>" r="4" fill="#fa1839"><title><?= h($dailyRows[$i]['observed_at']) ?>: <?= $values[$i] ?> anúncios</title></circle><?php endforeach; ?>
-<text x="48" y="220" fill="#bbb" font-size="12"><?= gmdate('d/m',$start) ?></text><text x="692" y="220" text-anchor="end" fill="#bbb" font-size="12"><?= gmdate('d/m') ?></text>
+<?php foreach ($points as $i=>$p): ?><circle cx="<?= sprintf('%.2F',$p[0]) ?>" cy="<?= sprintf('%.2F',$p[1]) ?>" r="4" fill="#fa1839"><title><?= h(localDate($dailyRows[$i]['observed_at'])) ?>: <?= $values[$i] ?> anúncios</title></circle><?php endforeach; ?>
+<text x="48" y="220" fill="#bbb" font-size="12"><?= gmdate('d/m',$start) ?></text><text x="692" y="220" text-anchor="end" fill="#bbb" font-size="12"><?= (new DateTimeImmutable('now',new DateTimeZone('America/Sao_Paulo')))->format('d/m') ?></text>
 </svg><p class="intel-note">Última observação de cada dia registrado; dias sem dados não são zeros. Lacunas entre dias sem consulta não são conectadas. Nenhuma contagem intermediária é estimada.</p></div>
 <?php endif; ?>
 <h2>Registros do período (até 100)</h2>

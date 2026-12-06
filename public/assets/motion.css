@@ -87,3 +87,5 @@ html[data-motion=lite]::view-transition-group(gb-brand){animation:none!important
 .hero .terrain{animation:none;opacity:.36}.motion-network{opacity:.55}
 .motion-ready .subscription-panel:before{content:"";position:absolute;top:0;left:0;width:100%;height:2px;background:linear-gradient(90deg,transparent,var(--brand),transparent);animation:gb-beam 1200ms ease-out 1;pointer-events:none}
 @media(max-width:740px){.motion-network{display:none}}
+
+.motion-ready .gb-enter{animation-duration:380ms}.motion-ready .gb-reveal{animation-duration:600ms}.motion-ready .gb-toast{animation-duration:220ms}.motion-ready .gb-draw{animation-duration:800ms}

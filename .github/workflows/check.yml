@@ -24,6 +24,7 @@ jobs:
           printf '%s\n' "<?php return ['dsn'=>'mysql:host=127.0.0.1;dbname=goburn_test;charset=utf8mb4','user'=>'root','password'=>'root'];" > config/database.php
           printf '%s\n' "<?php return ['admin_email'=>'editor@example.invalid','mail_from'=>'go@example.invalid','lastlink_product'=>'test-product','webhook_key'=>'00000000000000000000000000000000'];" > config/service.php
           php tests/access.php
+          php tests/ui_dates.php
           php tests/intelligence.php
           php tests/creatives.php
           php tests/import_observations.php
