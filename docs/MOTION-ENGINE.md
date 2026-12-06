@@ -1,0 +1,8 @@
+# GoBurn Motion Engine
+Implementação nativa, local, sem CDN nem build Node; mantém PHP 8.3 e CSP. CSS, Canvas 2D, SVG e transições entre documentos quando suportadas. Não utiliza GSAP, Motion, Rive, Three.js ou WebGPU nesta versão: efeitos equivalentes leves, sem dependências; avaliar esses runtimes apenas quando houver necessidade e orçamento de desempenho.
+## Modos
+Lite: estático, sem contadores ou transições; Performance (padrão): até 55 pontos por cena, ~30 FPS de canvas; Ultra: até 90 pontos, ~60 FPS como teto, parallax, tilt e botões magnéticos. Preferência do sistema por redução de movimento prevalece. Preferência local sem dados pessoais.
+## Efeitos
+Home: conexões por proximidade e cursor, malha existente, halo, reveal, parallax. Login: rede e feedback. Dashboard/radar: faixa neural, varredura decorativa, cards spotlight/tilt, bordas luminosas, contadores reais, entradas escalonadas. Histórico: desenho SVG. Favoritos: compressão/spring no botão. Formulários: brilho indeterminado durante envio real, toast de mensagens do servidor. Navegação: cross-document view transitions com fallback normal. Não inventar progresso, receita, vendas ou atividade ao vivo.
+## Limites
+Text scramble, morphing SVG, transições compartilhadas específicas, skeleton de requisições assíncronas e WebGL/3D real ficam reservados para uso contextual: não introduzir atraso artificial ou alterar texto essencial. O canvas para fora da viewport e em aba oculta; quantidade e DPR limitados. Homologar em desktop/mobile, teclado e redução de movimento. Medir Core Web Vitals e consumo em equipamento real antes de declarar metas atingidas.

@@ -55,6 +55,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 page('Entrar');
+echo '<div class="motion-login motion-scene" data-network="login"><div class="motion-login-copy"><p class="kicker">GoBurn / acesso seguro</p><h2>Inteligência conectada.</h2><p>Entre com o e-mail da assinatura.</p></div></div>';
 if ($message) echo '<p role="status">'.h($message).'</p>';
 ?>
 <form method="post"><?= csrf() ?><label>E-mail da assinatura<input type="email" name="email" autocomplete="email" required></label><button name="action" value="request">Receber código por e-mail</button></form>

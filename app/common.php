@@ -91,12 +91,12 @@ function go(string $path): never
 
 function brandHeader(): void
 {
-    echo '<header class="top"><a class="brand" href="./" aria-label="GoBurn, início"><img src="assets/goburn.webp" alt="" width="38" height="38">GoBurn</a><nav aria-label="Principal"><a class="section-link" href="./#amostra">Curadoria</a><a class="access-link" href="painel.php">Área do assinante <span aria-hidden="true">↗</span></a></nav></header>';
+    echo '<header class="top"><a class="brand" href="./" aria-label="GoBurn, início"><img src="assets/goburn.webp" alt="" width="38" height="38">GoBurn</a><nav aria-label="Principal"><a class="section-link" href="./#amostra">Curadoria</a><a class="access-link" href="painel.php">Área do assinante <span aria-hidden="true">↗</span></a><label class="motion-control">Motion<select id="motion-mode" aria-label="Intensidade das animações"><option value="lite">Lite</option><option value="performance" selected>Performance</option><option value="ultra">Ultra</option></select></label></nav></header>';
 }
 
 function page(string $title): void
 {
-    echo '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090909"><link rel="icon" href="assets/goburn.webp"><title>'.h($title).' | GoBurn</title><link rel="stylesheet" href="assets/site.css"></head><body>';
+    echo '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090909"><link rel="icon" href="assets/goburn.webp"><title>'.h($title).' | GoBurn</title><link rel="stylesheet" href="assets/site.css"><link rel="stylesheet" href="assets/motion.css"><script src="assets/motion.js" defer></script></head><body>';
     brandHeader();
     echo '<main class="inside"><h1>'.h($title).'</h1>';
 }

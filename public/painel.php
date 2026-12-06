@@ -65,6 +65,7 @@ page('Central de inteligência');
 <form method="post" action="login.php"><?= csrf() ?><button name="action" value="logout">Sair</button></form>
 </aside>
 <div class="intel-content">
+<div class="motion-radar-banner motion-scene" data-network="radar"><div class="motion-radar-icon" aria-hidden="true"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="35"/><circle cx="40" cy="40" r="23"/><circle cx="40" cy="40" r="11"/><path d="M5 40H75M40 5V75"/></svg><span></span></div><div class="motion-radar-copy"><p class="kicker">GoBurn / intelligence</p><strong>Conecte sinais. Entenda o contexto.</strong><small>Visualização decorativa · não representa coleta em tempo real.</small></div></div>
 <?php if ($view==='profile'): ?>
 <section class="intel-panel"><p class="kicker">Minha conta</p><h2><?= h($_SESSION['email']) ?></h2><p><?= $role==='admin'?'Perfil de administrador':'Acesso de assinante ativo' ?></p><p>O acesso é validado a cada consulta. A cobrança e a renovação são administradas pela plataforma de pagamento.</p></section>
 <?php else: ?>
@@ -93,7 +94,7 @@ foreach (array_slice($rows,0,20) as $row): ?>
 <h2><?= h($row['title']) ?></h2>
 <?php if ($row['display_name']): ?><p class="intel-advertiser"><?= h($row['display_name']) ?></p><?php endif; ?>
 <div class="intel-tags"><?php foreach ([$row['niche'],languageCodes()[$row['language_code']] ?? '',$row['offer_market'],funnelTypes()[$row['funnel_type']] ?? '',productTypes()[$row['product_type']] ?? ''] as $tag): if ($tag!=='' && $tag!=='Não classificado'): ?><span><?= h($tag) ?></span><?php endif; endforeach; ?></div>
-<form class="intel-favorite" method="post" action="?<?= h(http_build_query($filters)) ?>"><?= csrf() ?><input type="hidden" name="id" value="<?= (int)$row['id'] ?>"><button name="action" value="<?= $row['favorite']?'remove':'save' ?>"><?= $row['favorite']?'Remover favorito':'Salvar favorito' ?></button></form>
+<form class="intel-favorite" method="post" action="?<?= h(http_build_query($filters)) ?>"><?= csrf() ?><input type="hidden" name="id" value="<?= (int)$row['id'] ?>"><button class="motion-fav" name="action" value="<?= $row['favorite']?'remove':'save' ?>"><?= $row['favorite']?'Remover favorito':'Salvar favorito' ?></button></form>
 <?php if ($row['page_id']): ?>
 <div class="intel-count"><strong><?= $row['active_ads']===null?'—':number_format((int)$row['active_ads'],0,',','.') ?></strong> <span>Anúncios observados</span>
 <?php if ($row['previous_count']!==null && $row['active_ads']!==null): $delta=(int)$row['active_ads']-(int)$row['previous_count']; ?><small class="<?= $delta>0?'intel-up':($delta<0?'intel-down':'') ?>"><?= $delta>0?'+':'' ?><?= $delta ?> desde o registro anterior da mesma fonte</small><?php endif; ?></div>

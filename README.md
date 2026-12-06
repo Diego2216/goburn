@@ -37,3 +37,5 @@ O administrativo inclui `gestao.php`: indicadores operacionais, consulta paginad
 A migração 005_creatives.sql habilita uma prévia autorizada por análise, com fonte e registro de licença. Imagens são armazenadas privadamente no banco (máximo 512 KB) e não há coleta nem cópia automática de criativos externos.
 
 Importação de observações autorizadas: `importar.php`, migração 006; consulte docs/FONTES-DE-ANUNCIOS.md. Não há integração automática externa aprovada.
+
+GoBurn Motion Engine: CSS/Canvas/SVG locais, modos Lite, Performance e Ultra, conexão interativa de pontos e animações progressivas. Veja docs/MOTION-ENGINE.md.
