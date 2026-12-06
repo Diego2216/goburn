@@ -8,6 +8,8 @@ $pageId = trim((string)($_POST['page'] ?? $_GET['page'] ?? ''));
 $market = strtoupper(trim((string)($_POST['market'] ?? $_GET['market'] ?? '')));
 $validPage = preg_match('/^[0-9]{1,64}$/D', $pageId);
 $validMarket = preg_match('/^[A-Z]{2,3}$/D', $market);
+$days = (int)($_GET['days'] ?? 7);
+if (!in_array($days,[7,14,30,90],true)) $days=7;
 $message = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($role !== 'admin') { http_response_code(403); exit('Acesso restrito.'); }
@@ -33,13 +35,42 @@ page('Histórico');
 <label>Anúncios ativos na consulta atual<input type="number" min="0" max="4294967295" name="count" required></label><button>Registrar contagem</button></form>
 <?php endif; if ($message): ?><p role="alert"><?= h($message) ?></p><?php endif;
 if ($validPage):
+    $availableMarkets=query('SELECT DISTINCT market FROM observations WHERE page_id=? ORDER BY market',[$pageId])->fetchAll(PDO::FETCH_COLUMN);
+    if (!$validMarket) $market=$availableMarkets[0] ?? 'BR';
+    $dailyRows=query("SELECT o.observed_at,o.active_ads FROM observations o JOIN (
+        SELECT MAX(observed_at) AS last_at FROM observations WHERE page_id=? AND market=? AND observed_at>=UTC_DATE()-INTERVAL ".($days-1)." DAY AND observed_at<=UTC_TIMESTAMP() GROUP BY DATE(observed_at)
+    ) d ON d.last_at=o.observed_at WHERE o.page_id=? AND o.market=? ORDER BY o.observed_at",[$pageId,$market,$pageId,$market])->fetchAll(PDO::FETCH_ASSOC);
     $sql = 'SELECT market,observed_at,active_ads FROM observations WHERE page_id=?';
     $args = [$pageId];
-    if ($market!=='') { $sql .= ' AND market=?'; $args[]=$market; }
+    $sql .= ' AND market=? AND observed_at>=UTC_DATE()-INTERVAL '.($days-1).' DAY AND observed_at<=UTC_TIMESTAMP()'; $args[]=$market;
     $rows=query($sql.' ORDER BY observed_at DESC,market LIMIT 100',$args)->fetchAll(PDO::FETCH_ASSOC);
 ?>
-<form method="get"><input type="hidden" name="page" value="<?= h($pageId) ?>"><label>Filtrar por mercado<input name="market" maxlength="3" value="<?= h($market) ?>"></label><button>Filtrar</button></form>
-<h2>Últimas observações da página <?= h($pageId) ?></h2>
+<form method="get"><input type="hidden" name="page" value="<?= h($pageId) ?>"><label>Filtrar por mercado<input name="market" maxlength="3" value="<?= h($market) ?>"></label><label>Período<select name="days"><?php foreach ([7,14,30,90] as $d): ?><option value="<?= $d ?>" <?= $d===$days?'selected':'' ?>><?= $d ?> dias</option><?php endforeach; ?></select></label><button>Filtrar</button></form>
+<h2>Atividade da página <?= h($pageId) ?> · <?= h($market) ?></h2>
+<?php if ($dailyRows):
+$values=array_map('intval',array_column($dailyRows,'active_ads'));
+$peak=max($values); $avg=array_sum($values)/count($values);
+$start=strtotime(gmdate('Y-m-d').' UTC')-($days-1)*86400;
+$points=[];
+foreach ($dailyRows as $d) {
+    $x=48+($days>1?((strtotime(substr($d['observed_at'],0,10).' UTC')-$start)/86400)/($days-1)*644:0);
+    $y=196-($peak>0?(int)$d['active_ads']/$peak*168:0);
+    $points[]=[$x,$y];
+}
+?>
+<div class="intel-metrics">
+<div class="intel-metric"><small>Última contagem do período</small><strong><?= end($values) ?></strong></div>
+<div class="intel-metric"><small>Média dos dias observados</small><strong><?= number_format($avg,1,',','.') ?></strong></div>
+<div class="intel-metric"><small>Pico observado</small><strong><?= $peak ?></strong></div>
+</div>
+<div class="intel-chart"><svg viewBox="0 0 720 230" role="img" aria-label="Histórico de anúncios ativos: <?= h($market) ?>">
+<?php foreach ([28,70,112,154,196] as $i=>$y): ?><line x1="48" y1="<?= $y ?>" x2="692" y2="<?= $y ?>" stroke="#444" stroke-dasharray="4 4"/><text x="40" y="<?= $y+4 ?>" text-anchor="end" fill="#bbb" font-size="12"><?= number_format($peak*(4-$i)/4,0,',','.') ?></text><?php endforeach; ?>
+<polyline points="<?= h(implode(' ',array_map(static fn($p)=>sprintf('%.2F,%.2F',$p[0],$p[1]),$points))) ?>" fill="none" stroke="#fa1839" stroke-width="3" stroke-linejoin="round"/>
+<?php foreach ($points as $i=>$p): ?><circle cx="<?= sprintf('%.2F',$p[0]) ?>" cy="<?= sprintf('%.2F',$p[1]) ?>" r="4" fill="#fa1839"><title><?= h($dailyRows[$i]['observed_at']) ?>: <?= $values[$i] ?> anúncios</title></circle><?php endforeach; ?>
+<text x="48" y="220" fill="#bbb" font-size="12"><?= gmdate('d/m',$start) ?></text><text x="692" y="220" text-anchor="end" fill="#bbb" font-size="12"><?= gmdate('d/m') ?></text>
+</svg><p class="intel-note">Última observação de cada dia registrado; dias sem dados não são zeros. Linhas conectam observações, não estimam contagens intermediárias.</p></div>
+<?php endif; ?>
+<h2>Registros do período (até 100)</h2>
 <?php if (!$rows): ?><p>Nenhuma observação registrada para esta consulta.</p><?php else: ?>
 <table><thead><tr><th>Consulta (UTC)</th><th>Mercado</th><th>Anúncios ativos</th></tr></thead><tbody>
 <?php foreach ($rows as $row): ?><tr><td><?= h($row['observed_at']) ?></td><td><?= h($row['market']) ?></td><td><?= (int)$row['active_ads'] ?></td></tr><?php endforeach; ?>

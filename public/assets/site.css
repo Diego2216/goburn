@@ -55,3 +55,29 @@ th,td {padding:.6rem;text-align:left;border-bottom:1px solid var(--line)}
 @media(prefers-reduced-motion:reduce) {
  :root {scroll-behavior:auto} *,*::before,*::after {animation:none!important;transition:none!important}
 }
+
+/* Central de inteligência GoBurn */
+.intel-shell{display:grid;grid-template-columns:13rem minmax(0,1fr);gap:1.5rem}
+.intel-nav{display:flex;flex-direction:column;align-self:start;border:1px solid var(--line);padding:1rem;gap:.5rem;background:#141414;position:sticky;top:1rem}
+.intel-nav a{padding:.75rem;text-decoration:none;border-left:2px solid transparent;color:var(--soft)}
+.intel-nav a.current,.intel-nav a:hover{color:white;border-left-color:var(--red);background:#242424}
+.intel-nav form{margin:.5rem 0 0}
+.intel-content{min-width:0}
+.intel-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem}
+.intel-metric{display:flex;flex-direction:column;gap:.35rem;padding:1rem;background:linear-gradient(145deg,#242424,#131313);border:1px solid var(--line);border-top:2px solid var(--red)}
+.intel-metric strong,.intel-count strong{font:700 2rem var(--display);font-variant-numeric:tabular-nums;color:var(--red)}
+.intel-metric small,.intel-note,.intel-card small{color:#bfbfbf;font-size:.82rem}
+.intel-controls{display:grid;grid-template-columns:2fr 1fr 1.25fr auto;gap:.65rem;align-items:end;max-width:none}
+.intel-controls label{margin:0}.intel-controls button{height:2.9rem}
+.intel-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.inside .intel-card{margin:0;padding:1.2rem;min-width:0;max-width:none}
+.intel-card h2{margin:.8rem 0;font-size:1.5rem;overflow-wrap:anywhere}
+.intel-card-top,.intel-actions{display:flex;justify-content:space-between;gap:.8rem;flex-wrap:wrap}
+.intel-card-top span{font:600 .8rem var(--display);color:var(--red)}
+.intel-count{display:flex;gap:.4rem;align-items:baseline;flex-wrap:wrap}
+.intel-count small{flex-basis:100%}.intel-count .intel-up{color:#70d8a0}.intel-count .intel-down{color:#ff7185}
+.intel-actions a{font-weight:650}.intel-pages{margin-top:1rem}
+.intel-chart{border:1px solid var(--line);background:#141414;margin:1rem 0;padding:1rem;max-width:57rem}
+.intel-chart svg{width:100%;height:auto}
+@media(max-width:1050px){.intel-controls{grid-template-columns:1fr 1fr}.intel-grid{grid-template-columns:1fr}}
+@media(max-width:740px){.intel-shell{grid-template-columns:1fr}.intel-nav{position:static;flex-direction:row;flex-wrap:wrap}.intel-nav .kicker{width:100%}.intel-metrics{grid-template-columns:1fr}.intel-controls{grid-template-columns:1fr}.intel-nav form{margin:0}.intel-nav a{padding:.5rem}}
