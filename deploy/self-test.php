@@ -48,4 +48,7 @@ assertCheck(!metaArchiveReady([])&&metaArchiveReady(['token'=>str_repeat('x',32)
 assertCheck(metaArchiveParams('PT','123')['ad_type']==='ALL'&&metaArchiveParams('GB','123','abc')['after']==='abc','Consulta Meta comercial');
 foreach(['BR','US'] as $country){try{metaArchiveParams($country,'123');throw new RuntimeException('Mercado indevido');}catch(InvalidArgumentException $e){}}
 assertCheck(metaArchiveError(400,190)==='token_invalido_ou_expirado'&&metaArchiveError(429,0)==='limite_de_consultas','Erros Meta sem segredos');
+assertCheck(metaLibraryReference('https://www.facebook.com/ads/library/?id=123&country=BR')['url']==='https://www.facebook.com/ads/library/?id=123','Referencia oficial canonica');
+assertCheck(count(metaLibraryBatch("https://www.facebook.com/ads/library/?id=123\nhttps://facebook.com/ads/library/?id=123&country=US"))===1,'Deduplicacao de links');
+foreach(['https://facebook.com.example.invalid/ads/library/?id=123','https://www.facebook.com/ads/library/?id=123&id=456','https://www.facebook.com/ads/library/?id=abc'] as $bad){try{metaLibraryReference($bad);throw new RuntimeException('Link indevido');}catch(InvalidArgumentException $e){}}
 echo "TESTES LOCAIS OK: sem envio, pagamento ou alteracao do banco.\n";

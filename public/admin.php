@@ -9,6 +9,10 @@ $row = $id ? query('SELECT * FROM analyses WHERE id=?',[$id])->fetch(PDO::FETCH_
            : ['title'=>'','editorial_text'=>'','source_url'=>'','page_id'=>(validPageId((string)($_GET['page'] ?? ''))?(string)$_GET['page']:''),'niche'=>'','language_code'=>'','offer_market'=>'','funnel_type'=>'','product_type'=>'','visibility'=>'subscriber','published_at'=>null];
 if (!$row) { http_response_code(404); exit('Análise desconhecida.'); }
 $error = '';
+if(!$id && $_SERVER['REQUEST_METHOD']==='GET' && is_string($_GET['meta']??null)){
+    try{$ref=metaLibraryReference($_GET['meta']);$row['source_url']=$ref['url'];$row['page_id']=$ref['page_id'];}
+    catch(InvalidArgumentException $e){$error=$e->getMessage();}
+}
 if ($_SERVER['REQUEST_METHOD']==='POST') {
     foreach (['title','editorial_text','source_url','visibility','page_id','niche','language_code','offer_market','funnel_type','product_type'] as $key) $row[$key]=trim((string)($_POST[$key] ?? ''));
     $row['offer_market']=strtoupper($row['offer_market']);
