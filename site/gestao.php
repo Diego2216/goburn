@@ -20,7 +20,7 @@ page('Gestão GoBurn');
 ?>
 <div class="intel-shell">
 <aside class="intel-nav" aria-label="Administração"><p class="kicker">Administração</p>
-<a class="<?= $view==='overview'?'current':'' ?>" href="gestao.php">Visão geral</a><a class="<?= $view==='members'?'current':'' ?>" href="?view=members">Assinantes</a>
+<a class="<?= $view==='overview'?'current':'' ?>" <?= $view==='overview'?'aria-current="page"':'' ?> href="gestao.php">Visão geral</a><a class="<?= $view==='members'?'current':'' ?>" <?= $view==='members'?'aria-current="page"':'' ?> href="?view=members">Assinantes</a>
 <a href="admin.php">Curadoria e ofertas</a><a href="anunciantes.php">Anunciantes</a><a href="historico.php">Registrar contagens</a><a href="importar.php">Importar CSV</a><a href="painel.php">Central do assinante</a>
 <form method="post" action="login.php"><?= csrf() ?><button class="btn--ghost" name="action" value="logout">Sair</button></form></aside>
 <div class="intel-content">
@@ -30,7 +30,7 @@ page('Gestão GoBurn');
 <?php foreach (['Assinantes com acesso ativo'=>(int)$subs['active_members'],'Assinaturas com acesso ativo'=>(int)$subs['active_subscriptions'],'Análises publicadas'=>(int)$stats['published'],'Análises em rascunho'=>(int)$stats['drafts'],'Anunciantes e páginas conhecidos'=>$advertisers,'Registros de assinatura'=>(int)$subs['subscriptions']] as $label=>$value): ?>
 <div class="intel-metric"><small><?= h($label) ?></small><strong><?= number_format($value,0,',','.') ?></strong></div><?php endforeach; ?>
 </div>
-<p class="intel-note">Última contagem: <?= h($last ?: 'Sem registros') ?><?= $last?' UTC':'' ?>. Acesso ativo não equivale necessariamente a cobrança recente. Receita e estornos serão exibidos somente após integração financeira validada.</p>
+<p class="intel-note">Última contagem: <?= h(localDate($last ?: null)) ?><?= $last?' (Brasília)':'' ?>. Acesso ativo não equivale necessariamente a cobrança recente. Receita e estornos serão exibidos somente após integração financeira validada.</p>
 <div class="intel-grid">
 <section class="intel-card"><h2>Curadoria</h2><p>Crie, classifique e publique análises ou organize rascunhos.</p><a class="button" href="admin.php">Administrar</a></section>
 <section class="intel-card"><h2>Radar</h2><p>Cadastre páginas e registre as contagens de anúncios por mercado.</p><a class="button" href="anunciantes.php">Anunciantes</a></section>
@@ -40,8 +40,8 @@ page('Gestão GoBurn');
 <h2>Assinantes e direitos de acesso</h2><p>Consulta somente leitura. Alterações de acesso dependem de eventos válidos da Lastlink. Nenhuma cobrança é executada aqui.</p>
 <form method="get" class="intel-controls"><input type="hidden" name="view" value="members"><label>Buscar e-mail<input name="q" value="<?= h($q) ?>"></label><label>Acesso<select name="status"><?php foreach(['all'=>'Todos','active'=>'Ativo','inactive'=>'Inativo'] as $key=>$label): ?><option value="<?= h($key) ?>" <?= $status===$key?'selected':'' ?>><?= h($label) ?></option><?php endforeach; ?></select></label><button class="btn--secondary">Filtrar</button></form>
 <?php if (!$rows): ?><p>Nenhum assinante encontrado.</p><?php else: ?>
-<div class="intel-table"><table><thead><tr><th>E-mail</th><th>Acesso</th><th>Assinaturas registradas</th><th>Último evento (UTC)</th></tr></thead><tbody>
-<?php foreach(array_slice($rows,0,50) as $row): ?><tr><td><?= h($row['email']) ?></td><td><?= (int)$row['active']===1?'Ativo':'Inativo' ?></td><td><?= (int)$row['subscriptions'] ?></td><td><?= h($row['last_event']) ?></td></tr><?php endforeach; ?>
+<div class="intel-table"><table><thead><tr><th>E-mail</th><th>Acesso</th><th>Assinaturas registradas</th><th>Último evento (Brasília)</th></tr></thead><tbody>
+<?php foreach(array_slice($rows,0,50) as $row): ?><tr><td><?= h($row['email']) ?></td><td><?= (int)$row['active']===1?'Ativo':'Inativo' ?></td><td><?= (int)$row['subscriptions'] ?></td><td><?= h(localDate($row['last_event'])) ?></td></tr><?php endforeach; ?>
 </tbody></table></div><?php endif; ?>
 <nav class="intel-pages" aria-label="Paginação"><?php $params=['view'=>'members','q'=>$q,'status'=>$status];if($offset>0)echo '<a href="?'.h(http_build_query($params+['p'=>intdiv($offset,50)-1])).'">Anterior</a>';if(count($rows)>50)echo '<a href="?'.h(http_build_query($params+['p'=>intdiv($offset,50)+1])).'">Próxima</a>'; ?></nav>
 <?php endif; ?>

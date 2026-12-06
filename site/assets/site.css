@@ -146,3 +146,24 @@ body>main.inside{padding:clamp(1.5rem,3vw,3rem) var(--page-gutter) 4rem}
   .intel-list{grid-template-columns:minmax(0,1fr)}
 }
 @media(max-width:380px){.preview-body{grid-template-columns:minmax(0,1fr)}.preview-body aside{flex-direction:row;flex-wrap:wrap;border-right:0;border-bottom:1px solid var(--line)}}
+
+/* Accessibility and small-screen completion: keep the full-width shell. */
+body>main,body>.top{min-width:0}
+.inside pre{max-width:100%;white-space:pre-wrap;overflow-wrap:anywhere}
+.inside .intel-table{overscroll-behavior-inline:contain}
+.login-security{border-inline-start:3px solid var(--brand);padding:.85rem 1rem;background:var(--bg-3);overflow-wrap:anywhere}
+.intel-content form,.intel-content section,.reading-pane{min-width:0}
+.top nav a:focus-visible,.intel-nav a:focus-visible{outline-offset:2px}
+@media(max-width:740px){
+  .top .brand{flex-shrink:0}
+  .top nav{min-width:0}
+  .inside h1{overflow-wrap:anywhere;font-size:clamp(1.9rem,7vw,3rem)}
+  .inside form:not(.intel-favorite){max-width:100%}
+  .inside .intel-card{padding:1rem}
+  .inside .intel-metric strong{overflow-wrap:anywhere}
+  .intel-controls>*{min-width:0}
+  .inside .intel-table{overflow-x:auto}
+  .inside .intel-nav a{min-height:44px}
+  .preview-head small{max-width:45%;text-align:right}
+}
+@media(max-width:420px){.intel-nav{gap:.25rem;padding:.65rem}.intel-nav form{width:100%}.intel-nav form button{width:100%}.hero .product-preview{max-width:100%}.method-strip{flex-direction:column}}

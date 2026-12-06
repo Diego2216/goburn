@@ -1,0 +1,28 @@
+<?php
+declare(strict_types=1);
+if (PHP_SAPI!=='cli') { http_response_code(404); exit; }
+$base=is_dir(__DIR__.'/goburn-private/app')?__DIR__.'/goburn-private/app':__DIR__.'/../app';
+require $base.'/common.php';
+restore_exception_handler();
+require_once $base.'/smtp.php';
+require $base.'/intelligence.php';
+require $base.'/creatives.php';
+require $base.'/import_observations.php';
+require $base.'/lastlink.php';
+function assertCheck(bool $ok,string $label): void {
+    if (!$ok) throw new RuntimeException($label);
+    echo "[OK] $label\n";
+}
+assertCheck(localDate('2026-12-06 01:00:00')==='05/12/2026 22:00','Data de Brasilia');
+assertCheck(validPageId('123') && !validPageId('abc') && validOfferMarket('BR') && !validOfferMarket('BRASIL'),'Filtros');
+assertCheck(activityDelta(9,12)===-3 && activityDelta(null,4)===null,'Variacao e ausencia de dados');
+assertCheck(creativeMime('invalid')===null && !creativeSourceValid('http://example.invalid'),'Validacao de criativos');
+$csv="page_id,market,observed_at,active_ads,source_label,source_url\n123,BR,2025-01-01 01:00:00,12,Teste,https://example.invalid\n";
+$rows=parseObservations($csv);
+assertCheck(count($rows)===1 && $rows[0][3]===12,'CSV somente leitura');
+assertCheck(accessTime('2026-11-01T09:00:00.1234567Z')==='2026-11-01 09:00:00.1234567','Precisao de eventos Lastlink');
+$message=loginEmailMessage('editor@example.invalid','012345abcd');
+assertCheck(str_contains($message,'multipart/alternative') && str_contains($message,'012345abcd'),'Modelo SMTP');
+try { loginEmailMessage("editor@example.invalid\r\nBcc: test@example.invalid",'012345abcd'); throw new RuntimeException('Cabecalho inseguro'); }
+catch(InvalidArgumentException $e) { echo "[OK] Bloqueio de injecao em cabecalho\n"; }
+echo "TESTES LOCAIS OK: sem envio, pagamento ou alteracao do banco.\n";

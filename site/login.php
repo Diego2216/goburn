@@ -2,14 +2,10 @@
 declare(strict_types=1);
 require __DIR__.'/_bootstrap.php';
 require_once GOBURN_ROOT.'/app/smtp.php';
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && !in_array(strtolower((string)($_SERVER['HTTPS'] ?? '')),['on','1'],true)) {
-    http_response_code(403);
-    exit('O acesso seguro HTTPS precisa estar ativo para autenticação.');
-}
 webSession();
 $message = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $action = $_POST['action'] ?? '';
+    $action = is_string($_POST['action'] ?? null) ? $_POST['action'] : '';
     if ($action === 'logout') {
         $_SESSION = [];
         if (ini_get('session.use_cookies')) {
@@ -20,11 +16,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         session_destroy();
         go('./');
     }
-    $email = strtolower(trim((string)($_POST['email'] ?? '')));
+    $email = is_string($_POST['email'] ?? null) ? strtolower(trim($_POST['email'])) : '';
     $valid = strlen($email) <= 254 && filter_var($email, FILTER_VALIDATE_EMAIL);
     if ($action === 'request') {
         $message = 'Se o e-mail tiver acesso, você receberá um código válido por dez minutos.';
-        if (!smtpReady()) { http_response_code(503); exit('Envio de códigos temporariamente indisponível.'); }
+        if (!smtpReady()) { $message='Envio de códigos temporariamente indisponível.'; $valid=false; }
         if ($valid && memberRole($email)) {
             $code = bin2hex(random_bytes(5));
             $digest = hash('sha256', $code);
@@ -63,7 +59,8 @@ $step=isset($action)&&in_array($action,['request','verify'],true)&&!empty($valid
 <div class="login-layout"><section class="login-box"><p class="kicker">Acesso do assinante</p><h2><?= $step===2?'Confira seu e-mail':'Informe seu e-mail' ?></h2>
 <p><?= $step===2?'Digite o código recebido para entrar.':'Use o mesmo endereço utilizado na assinatura.' ?></p>
 <?php if($message): ?><p role="status"><?= h($message) ?></p><?php endif; ?>
-<?php if($step===1): ?><form method="post"><?= csrf() ?><label>E-mail da assinatura<input type="email" name="email" autocomplete="email" required value="<?= h($email ?? '') ?>"></label><button class="btn--primary" name="action" value="request">Receber código</button></form>
+<?php if(!isHttps()): ?><p class="login-security" role="status">O acesso seguro ainda está em configuração. Nenhum código deve ser solicitado por HTTP.</p><a class="button btn--secondary" href="https://goburn.com.br/login.php">Abrir acesso seguro</a>
+<?php elseif($step===1): ?><form method="post"><?= csrf() ?><label>E-mail da assinatura<input type="email" name="email" autocomplete="email" required value="<?= h($email ?? '') ?>"></label><button class="btn--primary" name="action" value="request">Receber código</button></form>
 <?php else: ?><p class="login-email"><?= h($email) ?></p><form method="post"><?= csrf() ?><input type="hidden" name="email" value="<?= h($email) ?>"><label>Código recebido<input name="code" autocomplete="one-time-code" maxlength="10" required autocapitalize="none" spellcheck="false"></label><button class="btn--primary" name="action" value="verify">Entrar</button></form>
 <form method="post" class="resend-form" data-cooldown="<?= $action==='request'?60:0 ?>"><?= csrf() ?><input type="hidden" name="email" value="<?= h($email) ?>"><button class="btn--secondary" name="action" value="request">Reenviar código</button><small aria-live="polite"></small></form><a href="login.php">Usar outro e-mail</a><?php endif; ?>
 <p class="login-help">Não recebeu? Confira a pasta de spam. O código expira em dez minutos.</p></section></div>
