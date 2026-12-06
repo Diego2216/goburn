@@ -5,6 +5,7 @@ $base=is_dir(__DIR__.'/goburn-private/app')?__DIR__.'/goburn-private/app':__DIR_
 require $base.'/common.php';
 restore_exception_handler();
 require_once $base.'/smtp.php';
+require_once $base.'/member_auth.php';
 require $base.'/intelligence.php';
 require $base.'/creatives.php';
 require $base.'/import_observations.php';
@@ -29,4 +30,8 @@ $message=loginEmailMessage('editor@example.invalid','012345abcd');
 assertCheck(str_contains($message,'multipart/alternative') && str_contains($message,'012345abcd'),'Modelo SMTP');
 try { loginEmailMessage("editor@example.invalid\r\nBcc: test@example.invalid",'012345abcd'); throw new RuntimeException('Cabecalho inseguro'); }
 catch(InvalidArgumentException $e) { echo "[OK] Bloqueio de injecao em cabecalho\n"; }
+$temporary=newTemporaryPassword();
+assertCheck(validMemberPassword($temporary) && strlen($temporary)===24 && !validMemberPassword('curta'),'Senha temporaria forte');
+$hash=password_hash($temporary,PASSWORD_DEFAULT);
+assertCheck(password_verify($temporary,$hash) && !password_verify('senha-incorreta',$hash) && strlen(credentialVersion($hash))===64,'Hash de senha e versao');
 echo "TESTES LOCAIS OK: sem envio, pagamento ou alteracao do banco.\n";

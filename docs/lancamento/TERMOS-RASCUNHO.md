@@ -1,7 +1,7 @@
 # Termos de uso — minuta para revisão, NÃO PUBLICAR
 Identificação pendente: razão social, CNPJ, endereço, responsável, canal de atendimento, data de vigência e condições comerciais efetivas. Validar juridicamente antes de publicar.
 1. Serviço: GoBurn fornece curadoria editorial e informações observadas de anúncios, organizadas para pesquisa. Não presta garantia de vendas, faturamento, lucratividade, atualização em tempo real ou cobertura integral de um mercado.
-2. Conta: acesso pessoal mediante e-mail e código temporário. Não compartilhar códigos. Comunicar uso indevido ao suporte.
+2. Conta: acesso pessoal mediante login e senha. A senha temporária deve ser substituída no primeiro acesso. Não compartilhar credenciais. Comunicar uso indevido ao suporte.
 3. Assinatura: preço, periodicidade, renovação, meios de pagamento e condições de cancelamento devem constar claramente na oferta e no checkout. O direito de acesso é sincronizado com os eventos válidos da plataforma de pagamento. A ausência ou atraso de um evento deve ser tratada pelo suporte.
 4. Direitos do consumidor: respeitar os direitos previstos na legislação aplicável, inclusive arrependimento quando cabível, sem impor restrições incompatíveis com o CDC. Definir processo e prazo de atendimento antes de lançar.
 5. Conteúdo: análises próprias e fontes externas identificadas; imagens de terceiros apenas com autorização adequada. O serviço não concede licença sobre marcas, anúncios ou criativos de terceiros. Não autoriza cópia indevida nem contorno de controles técnicos.

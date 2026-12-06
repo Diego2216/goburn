@@ -3,7 +3,7 @@ Identificação e contato do controlador: pendentes. Definir canal para titulare
 ## Dados e finalidades
 - E-mail e estado de acesso: autenticação, prestação do serviço e suporte.
 - Identificador da assinatura e horário do evento: sincronizar direitos de acesso, evitar duplicidades e administrar a contratação.
-- Digest de código de acesso, tentativas e data de emissão: segurança e autenticação.
+- Hash de senha, data de atualização, validade temporária e tentativas: segurança e autenticação de assinantes. Digest de código temporário para administração. Não armazenar senhas em texto puro.
 - Favoritos vinculados ao e-mail: organização pessoal da curadoria.
 - Cookies essenciais de sessão e proteção CSRF: manter acesso e segurança. O código atual não implementa cookies publicitários ou analytics de terceiros.
 - Logs técnicos: segurança e diagnóstico; confirmar o que a Locaweb efetivamente registra e por quanto tempo.

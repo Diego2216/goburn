@@ -19,6 +19,7 @@ jobs:
           mysql -uroot -proot goburn_test < database/004_intelligence.sql
           mysql -uroot -proot goburn_test < database/005_creatives.sql
           mysql -uroot -proot goburn_test < database/006_observation_sources.sql
+          mysql -uroot -proot goburn_test < database/007_member_credentials.sql
       - name: Validar eventos de acesso e navegação
         run: |
           printf '%s\n' "<?php return ['dsn'=>'mysql:host=127.0.0.1;dbname=goburn_test;charset=utf8mb4','user'=>'root','password'=>'root'];" > config/database.php
@@ -26,6 +27,7 @@ jobs:
           php tests/access.php
           php tests/ui_dates.php
           php tests/smtp.php
+          php deploy/self-test.php
           php tests/intelligence.php
           php tests/creatives.php
           php tests/import_observations.php

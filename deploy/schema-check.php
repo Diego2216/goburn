@@ -11,6 +11,7 @@ $required=[
     'observations'=>'page_id,market,observed_at,active_ads,source_label,source_url',
     'entitlements'=>'subscription_id,email,active,effective_at',
     'login_codes'=>'email,digest,issued_at,attempts',
+    'member_credentials'=>'email,password_hash,must_change,temporary_until,attempts,locked_until,updated_at',
     'advertisers'=>'page_id,display_name,updated_at',
     'favorites'=>'email,analysis_id,created_at',
     'creative_previews'=>'analysis_id,mime_type,image_data,source_url,rights_note,updated_at',
@@ -20,7 +21,7 @@ foreach($required as $table=>$columns) {
     try { $db->query("SELECT $columns FROM $table LIMIT 0"); echo "[OK] $table\n"; }
     catch(Throwable $e) { echo "[PENDENTE] $table\n"; $ok=false; }
 }
-$primary=['analyses'=>['id'],'observations'=>['page_id','market','observed_at'],'entitlements'=>['subscription_id'],'login_codes'=>['email'],'advertisers'=>['page_id'],'favorites'=>['email','analysis_id'],'creative_previews'=>['analysis_id']];
+$primary=['analyses'=>['id'],'observations'=>['page_id','market','observed_at'],'entitlements'=>['subscription_id'],'login_codes'=>['email'],'member_credentials'=>['email'],'advertisers'=>['page_id'],'favorites'=>['email','analysis_id'],'creative_previews'=>['analysis_id']];
 foreach($primary as $table=>$columns) {
     try {
         $rows=$db->query("SHOW INDEX FROM $table WHERE Key_name='PRIMARY'")->fetchAll(PDO::FETCH_ASSOC);

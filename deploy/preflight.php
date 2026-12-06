@@ -26,6 +26,7 @@ if (is_file($root.'/app/common.php')) {
                   'observations'=>'page_id,market,observed_at,active_ads,source_label,source_url',
                   'entitlements'=>'subscription_id,email,active,effective_at',
                   'login_codes'=>'email,digest,issued_at,attempts',
+                  'member_credentials'=>'email,password_hash,must_change,temporary_until,attempts,locked_until,updated_at',
                   'advertisers'=>'page_id,display_name,updated_at',
                   'favorites'=>'email,analysis_id,created_at',
                   'creative_previews'=>'analysis_id,mime_type,image_data,source_url,rights_note,updated_at'] as $table=>$cols) {
