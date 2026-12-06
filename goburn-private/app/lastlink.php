@@ -14,17 +14,17 @@ function accessTime(string $timestamp): string
     return $date->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s').'.'.str_pad($parts[2] ?? '', 7, '0');
 }
 
-function applyEvent(array $event, string $product): void
+function applyEvent(array $event, string $product): ?string
 {
     $kind = $event['Event'] ?? '';
-    if (!in_array($kind, ['Product_Access_Started','Product_Access_Ended'], true)) return;
+    if (!in_array($kind, ['Product_Access_Started','Product_Access_Ended'], true)) return null;
     if (!isset($event['IsTest']) || !is_bool($event['IsTest'])) throw new InvalidArgumentException('IsTest inválido');
-    if ($event['IsTest']) return;
+    if ($event['IsTest']) return null;
     $data = $event['Data'] ?? null;
     if (!is_array($data) || !is_array($data['Product'] ?? null) || !is_string($data['Product']['Id'] ?? null) || !is_string($data['AccessType'] ?? null)) {
         throw new InvalidArgumentException('Evento inválido');
     }
-    if ($data['Product']['Id'] !== $product || strtolower($data['AccessType']) !== 'subscription') return;
+    if ($data['Product']['Id'] !== $product || strtolower($data['AccessType']) !== 'subscription') return null;
     if (!is_array($data['Member'] ?? null) || !is_string($data['Member']['Email'] ?? null) || !is_string($data['SubscriptionId'] ?? null)) {
         throw new InvalidArgumentException('Assinatura inválida');
     }
@@ -43,7 +43,9 @@ function applyEvent(array $event, string $product): void
         query('INSERT INTO entitlements (subscription_id,email,active,effective_at) VALUES (?,?,?,?) ON DUPLICATE KEY UPDATE subscription_id=VALUES(subscription_id)', [$id,$email,(int)$active,$at]);
         // Prefer removal when both events share an effective timestamp.
         query('UPDATE entitlements SET email=?,active=?,effective_at=? WHERE subscription_id=? AND (effective_at < ? OR (effective_at=? AND active > ?))', [$email,(int)$active,$at,$id,$at,$at,(int)$active]);
+        $accepted=$active && (bool)query('SELECT 1 FROM entitlements WHERE subscription_id=? AND email=? AND active=1 AND effective_at=?',[$id,$email,$at])->fetchColumn();
         $db->commit();
+        return $accepted?$email:null;
     } catch (Throwable $e) {
         $db->rollBack();
         throw $e;

@@ -26,7 +26,17 @@ if ($body === false || strlen($body) > 131072) {
 try {
     $event = json_decode($body,true,32,JSON_THROW_ON_ERROR);
     if (!is_array($event) || !is_string($event['Event'] ?? null)) throw new InvalidArgumentException();
-    applyEvent($event,$config['lastlink_product']);
+    $grantedEmail=applyEvent($event,$config['lastlink_product']);
+    if ($grantedEmail!==null) {
+        require_once GOBURN_ROOT.'/app/member_auth.php';
+        require_once GOBURN_ROOT.'/app/smtp.php';
+        // Never reset a password on a duplicate or renewal. If delivery fails,
+        // management can generate a replacement and send it privately.
+        if (smtpReady()) {
+            $temporary=issueFirstMemberPassword($grantedEmail);
+            if ($temporary!==null && !sendMemberCredentials($grantedEmail,$temporary)) error_log('GoBurn: falha no envio inicial; usar redefinicao pela gestao.');
+        }
+    }
     http_response_code(204);
 } catch (JsonException|InvalidArgumentException|TypeError|DateMalformedStringException $e) {
     http_response_code(400);

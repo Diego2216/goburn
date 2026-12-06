@@ -34,4 +34,7 @@ $temporary=newTemporaryPassword();
 assertCheck(validMemberPassword($temporary) && strlen($temporary)===24 && !validMemberPassword('curta'),'Senha temporaria forte');
 $hash=password_hash($temporary,PASSWORD_DEFAULT);
 assertCheck(password_verify($temporary,$hash) && !password_verify('senha-incorreta',$hash) && strlen(credentialVersion($hash))===64,'Hash de senha e versao');
+$welcome=credentialEmailMessage('editor@example.invalid',$temporary);
+assertCheck(str_contains($welcome,'Subject: GoBurn - Seu login e senha') && str_contains($welcome,$temporary),'Modelo de credenciais');
+assertCheck(str_contains(recoveryEmailMessage('editor@example.invalid','012345abcd'),'Subject: GoBurn - Recuperar senha'),'Modelo de recuperacao');
 echo "TESTES LOCAIS OK: sem envio, pagamento ou alteracao do banco.\n";
