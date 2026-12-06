@@ -57,9 +57,19 @@ for p in site/index.php site/_bootstrap.php site/assets/site.css goburn-private/
   [ -f "$repo/$p" ] || { echo "Pacote incompleto: $p"; exit 1; }
 done
 [ -z "$(find "$repo/site" "$repo/goburn-private/app" -type l -print -quit)" ] || { echo "Links simbolicos nao permitidos."; exit 1; }
-while IFS= read -r -d '' file; do "$php" -l "$file" >/dev/null; done < <(find "$repo/site" "$repo/goburn-private/app" -type f -name '*.php' -print0)
-"$php" -l "$repo/schema-check.php" >/dev/null
-"$php" -l "$repo/self-test.php" >/dev/null
+# Lint needs the PHP parser only: avoid loading optional CLI extensions.
+# Functional checks below still use the normal hosting configuration.
+ulimit -c 0 || true
+lint_file() {
+  local file="$1"
+  echo "Validando sintaxe: $file"
+  "$php" -n -l "$file" || { echo "Falha na validacao PHP: $file" >&2; return 1; }
+}
+while IFS= read -r -d '' file; do lint_file "$file"; done < <(find "$repo/site" "$repo/goburn-private/app" -type f -name '*.php' -print0)
+lint_file "$repo/schema-check.php"
+lint_file "$repo/self-test.php"
+lint_file "$repo/smtp-test.php"
+lint_file "$repo/configure-smtp.php"
 echo "PHP lint OK"
 "$php" "$repo/self-test.php"
 "$php" "$repo/schema-check.php" "$HOME/private"
