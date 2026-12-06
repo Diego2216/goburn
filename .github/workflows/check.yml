@@ -16,11 +16,13 @@ jobs:
           mysql -uroot -proot goburn_test < database/001_initial.sql
           mysql -uroot -proot goburn_test < database/002_access.sql
           mysql -uroot -proot goburn_test < database/003_analysis_page.sql
+          mysql -uroot -proot goburn_test < database/004_intelligence.sql
       - name: Validar eventos de acesso e navegação
         run: |
           printf '%s\n' "<?php return ['dsn'=>'mysql:host=127.0.0.1;dbname=goburn_test;charset=utf8mb4','user'=>'root','password'=>'root'];" > config/database.php
           printf '%s\n' "<?php return ['admin_email'=>'editor@example.invalid','mail_from'=>'go@example.invalid','lastlink_product'=>'test-product','webhook_key'=>'00000000000000000000000000000000'];" > config/service.php
           php tests/access.php
+          php tests/intelligence.php
           export GOBURN_TEST_MAIL="$RUNNER_TEMP/goburn-test-mail"
           printf '#!/bin/sh\ncat > "$GOBURN_TEST_MAIL"\n' > "$RUNNER_TEMP/goburn-mail"
           chmod 700 "$RUNNER_TEMP/goburn-mail"

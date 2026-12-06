@@ -1,27 +1,55 @@
 <?php
 declare(strict_types=1);
 require __DIR__.'/_bootstrap.php';
+require GOBURN_ROOT.'/app/intelligence.php';
 webSession();
 $role = memberRole($_SESSION['email'] ?? '');
 if (!$role) go('login.php');
 $search = substr(trim((string)($_GET['q'] ?? '')),0,200);
-$view = in_array($_GET['view'] ?? '', ['daily','profile'],true) ? $_GET['view'] : 'dashboard';
-$sort = in_array($_GET['sort'] ?? '', ['count','name','recent'],true) ? $_GET['sort'] : 'recent';
+$view = in_array($_GET['view'] ?? '', ['daily','profile','favorites','radar'],true) ? $_GET['view'] : 'dashboard';
+$sort = in_array($_GET['sort'] ?? '', ['count','name','recent','growth'],true) ? $_GET['sort'] : 'recent';
 $markets = query("SELECT DISTINCT o.market FROM observations o WHERE EXISTS (SELECT 1 FROM analyses a WHERE a.page_id=o.page_id AND a.published_at<=UTC_TIMESTAMP()) ORDER BY o.market")->fetchAll(PDO::FETCH_COLUMN);
 $market = strtoupper(trim((string)($_GET['market'] ?? ($markets[0] ?? 'BR'))));
 if (!preg_match('/^[A-Z]{2,3}$/D',$market)) $market='BR';
 if (!in_array($market,$markets,true)) $markets[]=$market;
+$email = $_SESSION['email'];
+$niche=substr(trim((string)($_GET['niche'] ?? '')),0,80);
+$language=(string)($_GET['language'] ?? '');
+$funnel=(string)($_GET['funnel'] ?? '');
+$product=(string)($_GET['product'] ?? '');
+$offerMarket=strtoupper(trim((string)($_GET['offer_market'] ?? '')));
+if (!array_key_exists($language,languageCodes())) $language='';
+if (!array_key_exists($funnel,funnelTypes())) $funnel='';
+if (!array_key_exists($product,productTypes())) $product='';
+if (!validOfferMarket($offerMarket)) $offerMarket='';
+$filters=['view'=>$view,'market'=>$market,'sort'=>$sort,'q'=>$search,'niche'=>$niche,'language'=>$language,'funnel'=>$funnel,'product'=>$product,'offer_market'=>$offerMarket];
+if ($_SERVER['REQUEST_METHOD']==='POST') {
+    $action=(string)($_POST['action'] ?? '');
+    if (!in_array($action,['save','remove'],true) || !setFavorite($email,(int)($_POST['id'] ?? 0),$action==='save')) { http_response_code(400); exit('Análise indisponível.'); }
+    go('painel.php?'.http_build_query($filters));
+}
 $after = min(1000000,max(0,(int)($_GET['p'] ?? 0)));
 $offset = $after*20;
-$latest = "LEFT JOIN observations o ON o.page_id=a.page_id AND o.market=? AND o.observed_at=(SELECT MAX(o2.observed_at) FROM observations o2 WHERE o2.page_id=a.page_id AND o2.market=o.market)";
+$latest = "LEFT JOIN observations o ON o.page_id=a.page_id AND o.market=? AND o.observed_at=(SELECT MAX(o2.observed_at) FROM observations o2 WHERE o2.page_id=a.page_id AND o2.market=o.market AND o2.observed_at<=UTC_TIMESTAMP())";
 $stats = query("SELECT COUNT(DISTINCT a.page_id) AS pages, COUNT(DISTINCT CASE WHEN o.active_ads IS NOT NULL THEN a.page_id END) AS measured, MAX(o.observed_at) AS last_checked FROM analyses a $latest WHERE a.published_at<=UTC_TIMESTAMP()",[$market])->fetch(PDO::FETCH_ASSOC);
 $total = query("SELECT SUM(t.active_ads) FROM (SELECT DISTINCT a.page_id,o.active_ads FROM analyses a $latest WHERE a.published_at<=UTC_TIMESTAMP() AND o.active_ads IS NOT NULL) t",[$market])->fetchColumn();
-$order = match($sort) {'count'=>'o.active_ads IS NULL,o.active_ads DESC,a.published_at DESC,a.id DESC','name'=>'a.title ASC,a.id DESC',default=>'a.published_at DESC,a.id DESC'};
+if ($view==='radar') $sort='growth';
+$order = match($sort) {'growth'=>'previous_count IS NULL,(CAST(o.active_ads AS SIGNED)-CAST((SELECT prev.active_ads FROM observations prev WHERE prev.page_id=o.page_id AND prev.market=o.market AND prev.observed_at<o.observed_at ORDER BY prev.observed_at DESC LIMIT 1) AS SIGNED)) DESC,a.id DESC','count'=>'o.active_ads IS NULL,o.active_ads DESC,a.published_at DESC,a.id DESC','name'=>'a.title ASC,a.id DESC',default=>'a.published_at DESC,a.id DESC'};
 $daily = $view==='daily' ? ' AND a.published_at>=UTC_DATE()' : '';
-$rows = $view==='profile' ? [] : query("SELECT a.title,a.editorial_text,a.source_url,a.page_id,a.published_at,o.active_ads,o.observed_at,
-    (SELECT prev.active_ads FROM observations prev WHERE prev.page_id=o.page_id AND prev.market=o.market AND prev.observed_at<o.observed_at ORDER BY prev.observed_at DESC LIMIT 1) AS previous_count
-    FROM analyses a $latest WHERE a.published_at<=UTC_TIMESTAMP() $daily AND (a.title LIKE ? OR a.editorial_text LIKE ? OR a.page_id LIKE ?)
-    ORDER BY $order LIMIT 21 OFFSET $offset",[$market,'%'.$search.'%','%'.$search.'%','%'.$search.'%'])->fetchAll(PDO::FETCH_ASSOC);
+$where="a.published_at<=UTC_TIMESTAMP() $daily AND (a.title LIKE ? OR a.editorial_text LIKE ? OR a.page_id LIKE ? OR ad.display_name LIKE ?)";
+$params=[$email,$market,'%'.$search.'%','%'.$search.'%','%'.$search.'%','%'.$search.'%'];
+foreach (['a.niche'=>$niche,'a.language_code'=>$language,'a.funnel_type'=>$funnel,'a.product_type'=>$product,'a.offer_market'=>$offerMarket] as $column=>$value) {
+    if ($value!=='') { $where.=" AND $column=?"; $params[]=$value; }
+}
+if ($view==='favorites') $where.=' AND fav.analysis_id IS NOT NULL';
+$previous="(SELECT prev.active_ads FROM observations prev WHERE prev.page_id=o.page_id AND prev.market=o.market AND prev.observed_at<o.observed_at ORDER BY prev.observed_at DESC LIMIT 1)";
+if ($view==='radar') $where.=" AND o.active_ads>$previous";
+$rows = $view==='profile' ? [] : query("SELECT a.id,a.title,a.editorial_text,a.source_url,a.page_id,a.published_at,a.niche,a.language_code,a.offer_market,a.funnel_type,a.product_type,ad.display_name,o.active_ads,o.observed_at,fav.analysis_id AS favorite,
+    $previous AS previous_count
+    FROM analyses a LEFT JOIN advertisers ad ON ad.page_id=a.page_id LEFT JOIN favorites fav ON fav.analysis_id=a.id AND fav.email=? $latest WHERE $where
+    ORDER BY $order LIMIT 21 OFFSET $offset",$params)->fetchAll(PDO::FETCH_ASSOC);
+$niches=query("SELECT DISTINCT niche FROM analyses WHERE published_at<=UTC_TIMESTAMP() AND niche<>'' ORDER BY niche LIMIT 200")->fetchAll(PDO::FETCH_COLUMN);
+$offerMarkets=query("SELECT DISTINCT offer_market FROM analyses WHERE published_at<=UTC_TIMESTAMP() AND offer_market<>'' ORDER BY offer_market")->fetchAll(PDO::FETCH_COLUMN);
 function navUrl(string $view,string $market): string {return '?'.http_build_query(['view'=>$view,'market'=>$market]);}
 page('Central de inteligência');
 ?>
@@ -30,15 +58,17 @@ page('Central de inteligência');
 <p class="kicker">GoBurn / Monitor</p>
 <a class="<?= $view==='dashboard'?'current':'' ?>" href="<?= h(navUrl('dashboard',$market)) ?>">Visão geral</a>
 <a class="<?= $view==='daily'?'current':'' ?>" href="<?= h(navUrl('daily',$market)) ?>">Ofertas do dia</a>
+<a class="<?= $view==='favorites'?'current':'' ?>" href="<?= h(navUrl('favorites',$market)) ?>">Favoritos</a>
+<a class="<?= $view==='radar'?'current':'' ?>" href="<?= h(navUrl('radar',$market)) ?>">Radar de crescimento</a>
 <a class="<?= $view==='profile'?'current':'' ?>" href="<?= h(navUrl('profile',$market)) ?>">Meu perfil</a>
-<?php if ($role==='admin'): ?><a href="admin.php">Administrar análises</a><a href="historico.php">Registrar contagem</a><?php endif; ?>
+<?php if ($role==='admin'): ?><a href="admin.php">Administrar análises</a><a href="anunciantes.php">Anunciantes</a><a href="historico.php">Registrar contagem</a><?php endif; ?>
 <form method="post" action="login.php"><?= csrf() ?><button name="action" value="logout">Sair</button></form>
 </aside>
 <div class="intel-content">
 <?php if ($view==='profile'): ?>
 <section class="intel-panel"><p class="kicker">Minha conta</p><h2><?= h($_SESSION['email']) ?></h2><p><?= $role==='admin'?'Perfil de administrador':'Acesso de assinante ativo' ?></p><p>O acesso é validado a cada consulta. A cobrança e a renovação são administradas pela plataforma de pagamento.</p></section>
 <?php else: ?>
-<p class="kicker"><?= $view==='daily'?'Publicações de hoje (UTC)':'Curadoria e observações' ?></p>
+<p class="kicker"><?= $view==='daily'?'Publicações de hoje (UTC)':($view==='favorites'?'Análises favoritas':($view==='radar'?'Crescimento desde a observação anterior':'Curadoria e observações')) ?></p>
 <div class="intel-metrics">
 <div class="intel-metric"><small>Páginas na curadoria</small><strong><?= (int)$stats['pages'] ?></strong></div>
 <div class="intel-metric"><small>Páginas com contagem · <?= h($market) ?></small><strong><?= (int)$stats['measured'] ?></strong></div>
@@ -47,9 +77,12 @@ page('Central de inteligência');
 <p class="intel-note">Último registro: <?= h($stats['last_checked'] ?? 'Nenhuma observação') ?><?= $stats['last_checked']?' UTC':'' ?>. Contagens manuais, não estimativas de vendas nem monitoramento em tempo real.</p>
 <form method="get" class="intel-controls">
 <input type="hidden" name="view" value="<?= h($view) ?>">
-<label>Buscar título, análise ou ID<input type="search" name="q" value="<?= h($search) ?>"></label>
+<label>Buscar anunciante, título ou ID<input type="search" name="q" value="<?= h($search) ?>"></label>
 <label>Mercado<select name="market"><?php foreach ($markets as $m): ?><option value="<?= h($m) ?>" <?= $m===$market?'selected':'' ?>><?= h($m) ?></option><?php endforeach; ?></select></label>
-<label>Ordenar<select name="sort"><?php foreach (['recent'=>'Publicação recente','count'=>'Mais anúncios','name'=>'Título'] as $key=>$label): ?><option value="<?= h($key) ?>" <?= $sort===$key?'selected':'' ?>><?= h($label) ?></option><?php endforeach; ?></select></label>
+<label>Ordenar<select name="sort"><?php foreach (['recent'=>'Publicação recente','count'=>'Mais anúncios','growth'=>'Maior crescimento','name'=>'Título'] as $key=>$label): ?><option value="<?= h($key) ?>" <?= $sort===$key?'selected':'' ?>><?= h($label) ?></option><?php endforeach; ?></select></label>
+<label>Nicho<select name="niche"><option value="">Todos</option><?php foreach (array_unique(array_merge($niches,$niche!==''?[$niche]:[])) as $n): ?><option value="<?= h($n) ?>" <?= $n===$niche?'selected':'' ?>><?= h($n) ?></option><?php endforeach; ?></select></label>
+<label>País da oferta<select name="offer_market"><option value="">Todos</option><?php foreach (array_unique(array_merge($offerMarkets,$offerMarket!==''?[$offerMarket]:[])) as $m): ?><option value="<?= h($m) ?>" <?= $m===$offerMarket?'selected':'' ?>><?= h($m) ?></option><?php endforeach; ?></select></label>
+<?php foreach (['language'=>['Idioma',languageCodes(),$language],'funnel'=>['Estrutura',funnelTypes(),$funnel],'product'=>['Produto',productTypes(),$product]] as $key=>[$label,$options,$selected]): ?><label><?= h($label) ?><select name="<?= h($key) ?>"><?php foreach ($options as $value=>$caption): ?><option value="<?= h($value) ?>" <?= $value===$selected?'selected':'' ?>><?= h($value===''?'Todos':$caption) ?></option><?php endforeach; ?></select></label><?php endforeach; ?>
 <button>Aplicar</button>
 </form>
 <div class="intel-grid">
@@ -58,6 +91,9 @@ foreach (array_slice($rows,0,20) as $row): ?>
 <section class="intel-card">
 <div class="intel-card-top"><small><?= h(substr($row['published_at'],0,10)) ?> UTC</small><span><?= h($market) ?></span></div>
 <h2><?= h($row['title']) ?></h2>
+<?php if ($row['display_name']): ?><p class="intel-advertiser"><?= h($row['display_name']) ?></p><?php endif; ?>
+<div class="intel-tags"><?php foreach ([$row['niche'],languageCodes()[$row['language_code']] ?? '',$row['offer_market'],funnelTypes()[$row['funnel_type']] ?? '',productTypes()[$row['product_type']] ?? ''] as $tag): if ($tag!=='' && $tag!=='Não classificado'): ?><span><?= h($tag) ?></span><?php endif; endforeach; ?></div>
+<form class="intel-favorite" method="post" action="?<?= h(http_build_query($filters)) ?>"><?= csrf() ?><input type="hidden" name="id" value="<?= (int)$row['id'] ?>"><button name="action" value="<?= $row['favorite']?'remove':'save' ?>"><?= $row['favorite']?'Remover favorito':'Salvar favorito' ?></button></form>
 <?php if ($row['page_id']): ?>
 <div class="intel-count"><strong><?= $row['active_ads']===null?'—':number_format((int)$row['active_ads'],0,',','.') ?></strong> <span>Anúncios observados</span>
 <?php if ($row['previous_count']!==null && $row['active_ads']!==null): $delta=(int)$row['active_ads']-(int)$row['previous_count']; ?><small class="<?= $delta>0?'intel-up':($delta<0?'intel-down':'') ?>"><?= $delta>0?'+':'' ?><?= $delta ?> desde o registro anterior</small><?php endif; ?></div>
@@ -71,8 +107,8 @@ foreach (array_slice($rows,0,20) as $row): ?>
 <?php endforeach; ?>
 </div>
 <nav class="intel-pages"><?php
-if ($after>0) echo '<a href="?'.h(http_build_query(['view'=>$view,'market'=>$market,'sort'=>$sort,'q'=>$search,'p'=>$after-1])).'">Anterior</a> ';
-if (count($rows)>20) echo '<a href="?'.h(http_build_query(['view'=>$view,'market'=>$market,'sort'=>$sort,'q'=>$search,'p'=>$after+1])).'">Próxima</a>';
+if ($after>0) echo '<a href="?'.h(http_build_query($filters+['p'=>$after-1])).'">Anterior</a> ';
+if (count($rows)>20) echo '<a href="?'.h(http_build_query($filters+['p'=>$after+1])).'">Próxima</a>';
 ?></nav>
 <?php endif; ?>
 </div></div></main></body></html>

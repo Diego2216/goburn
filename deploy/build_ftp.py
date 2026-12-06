@@ -12,11 +12,11 @@ def add(source, destination):
     if not path.is_file() or path.is_symlink():
         raise RuntimeError("Missing or unsafe file: " + source)
     entries[destination] = path.read_bytes()
-for name in ["index.php","login.php","painel.php","admin.php","historico.php","lastlink.php","_bootstrap.php",".htaccess",".user.ini","assets/site.css","assets/terrain.js","assets/goburn.webp","assets/fonts/Oxanium.ttf","assets/fonts/OFL.txt"]:
+for name in ["index.php","login.php","painel.php","admin.php","historico.php","anunciantes.php","lastlink.php","_bootstrap.php",".htaccess",".user.ini","assets/site.css","assets/terrain.js","assets/goburn.webp","assets/fonts/Oxanium.ttf","assets/fonts/OFL.txt"]:
     add("public/"+name, "site/"+name)
-for name in ["app/common.php","app/lastlink.php","config/database.example.php","config/service.example.php"]:
+for name in ["app/common.php","app/lastlink.php","app/intelligence.php","config/database.example.php","config/service.example.php"]:
     add(name,"goburn-private/"+name)
-for name in ["001_initial.sql","002_access.sql","003_analysis_page.sql"]:
+for name in ["001_initial.sql","002_access.sql","003_analysis_page.sql","004_intelligence.sql"]:
     add("database/"+name,"sql/"+name)
 for name in ["INSTALACAO.md","location.example.php","preflight.php"]:
     add("deploy/"+name,name)

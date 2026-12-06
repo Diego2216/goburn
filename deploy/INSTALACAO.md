@@ -14,7 +14,7 @@ O pacote contém site/, goburn-private/, sql/ e documentação.
 - Se o FTP não permite gravar fora de public_html, interrompa a instalação e solicite um diretório privado acessível ao PHP. Não improvise com credenciais públicas.
  
 ## 3. Banco
-- Importe 001_initial.sql, 002_access.sql e 003_analysis_page.sql nessa ordem via phpMyAdmin em um banco novo. Em banco já existente, faça backup e aplique somente migrações ainda não executadas. Não execute scripts duas vezes.
+- Importe 001_initial.sql, 002_access.sql, 003_analysis_page.sql e 004_intelligence.sql nessa ordem via phpMyAdmin em um banco novo. Em banco já existente, faça backup e aplique somente migrações ainda não executadas. Não execute scripts duas vezes.
 - Na pasta privada config/, copie database.example.php para database.php. Preencha DSN (host MySQL do painel, nome do banco, charset utf8mb4), usuário e senha.
 - A conta da aplicação deve ter somente permissões de leitura e escrita necessárias; use uma conta separada para migrações se disponível.
  
@@ -35,3 +35,6 @@ O pacote contém site/, goburn-private/, sql/ e documentação.
  
 ## 6. Gerar novamente o pacote
 No checkout do repositório: python3 deploy/build_ftp.py. O resultado é dist/goburn-ftp.zip. A lista é explícita e não inclui configurações locais com segredos.
+
+## Atualização da central de inteligência
+Em uma instalação que já recebeu 001–003, faça backup, importe somente 004_intelligence.sql em homologação e teste antes de substituir os PHP e CSS. Nunca repita as migrações antigas. Favoritos são privados por e-mail autenticado, classificações são editoriais e o radar compara contagens manuais do mesmo mercado. Nenhum dado é inventado.

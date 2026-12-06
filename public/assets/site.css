@@ -81,3 +81,5 @@ th,td {padding:.6rem;text-align:left;border-bottom:1px solid var(--line)}
 .intel-chart svg{width:100%;height:auto}
 @media(max-width:1050px){.intel-controls{grid-template-columns:1fr 1fr}.intel-grid{grid-template-columns:1fr}}
 @media(max-width:740px){.intel-shell{grid-template-columns:1fr}.intel-nav{position:static;flex-direction:row;flex-wrap:wrap}.intel-nav .kicker{width:100%}.intel-metrics{grid-template-columns:1fr}.intel-controls{grid-template-columns:1fr}.intel-nav form{margin:0}.intel-nav a{padding:.5rem}}
+
+.intel-meta-form{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}.intel-tags{display:flex;flex-wrap:wrap;gap:.4rem;margin:.65rem 0}.intel-tags span{border:1px solid #555;padding:.2rem .5rem;color:#ddd;font-size:.75rem}.intel-advertiser{font-weight:650}.intel-favorite{margin:.75rem 0}.intel-favorite button{background:#262626;color:#fff;border:1px solid #555;font-size:.8rem;clip-path:none}.intel-favorite button:hover{border-color:var(--red)}@media(max-width:740px){.intel-meta-form{grid-template-columns:1fr}}
