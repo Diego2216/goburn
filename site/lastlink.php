@@ -10,7 +10,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 }
 if (!isHttps()) { http_response_code(403); exit; }
 $config = settings();
-if (strlen($config['webhook_key']) < 32 || $config['lastlink_product'] === '') {
+if (!is_string($config['webhook_key']??null) || strlen($config['webhook_key']) < 32) {
     http_response_code(503);
     exit;
 }
@@ -26,6 +26,13 @@ if ($body === false || strlen($body) > 131072) {
 try {
     $event = json_decode($body,true,32,JSON_THROW_ON_ERROR);
     if (!is_array($event) || !is_string($event['Event'] ?? null)) throw new InvalidArgumentException();
+    if (($event['IsTest']??null)===true) {
+        // Connectivity check only: no entitlement or credential changes.
+        http_response_code(204);exit;
+    }
+    if (!is_string($config['lastlink_product']??null) || $config['lastlink_product']==='') {
+        http_response_code(503);exit;
+    }
     $grantedEmail=applyEvent($event,$config['lastlink_product']);
     if ($grantedEmail!==null) {
         require_once GOBURN_ROOT.'/app/member_auth.php';

@@ -6,6 +6,7 @@ require $base.'/common.php';
 restore_exception_handler();
 require_once $base.'/smtp.php';
 require_once $base.'/member_auth.php';
+require_once $base.'/integration_setup.php';
 require $base.'/intelligence.php';
 require $base.'/creatives.php';
 require $base.'/import_observations.php';
@@ -37,6 +38,8 @@ assertCheck(password_verify($temporary,$hash) && !password_verify('senha-incorre
 $welcome=credentialEmailMessage('editor@example.invalid',$temporary);
 assertCheck(str_contains($welcome,'Subject: GoBurn - Seu login e senha') && str_contains($welcome,$temporary),'Modelo de credenciais');
 assertCheck(str_contains(recoveryEmailMessage('editor@example.invalid','012345abcd'),'Subject: GoBurn - Recuperar senha'),'Modelo de recuperacao');
-assertCheck(count(adminMenu())===7 && adminMenu()['curation'][0]==='admin.php','Navegacao administrativa');
+assertCheck(count(adminMenu())===8 && adminMenu()['curation'][0]==='admin.php','Navegacao administrativa');
 assertCheck(str_contains(workspaceIcon('chart'),'<svg') && str_contains(workspaceIcon('chart'),'aria-hidden="true"'),'Icones locais acessiveis');
+assertCheck(integrationCheckoutValid('https://lastlink.com/p/C840E4FB4/checkout-payment') && !integrationCheckoutValid('https://lastlink.com.example.invalid/p/test'),'Checkout oficial');
+assertCheck(integrationProductValid('81606f20-5ef7-4d54-b420-6024a8f36046') && !integrationProductValid('C840E4FB4'),'ID do produto distinto da oferta');
 echo "TESTES LOCAIS OK: sem envio, pagamento ou alteracao do banco.\n";
