@@ -44,3 +44,6 @@ Após 004, aplique 005_creatives.sql antes de atualizar os novos PHP. O servidor
 
 ## Importação autorizada
 Aplique 006_observation_sources.sql após 005. Importação CSV exclusiva do administrador, até 500 linhas/256 KB. Cabeçalho: page_id,market,observed_at,active_ads,source_label,source_url. Datas UTC no formato YYYY-MM-DD HH:MM:SS. A validação não grava; a importação é transacional, com rejeição de conflitos. Registros antigos recebem o rótulo Consulta manual. Não há coleta automática externa.
+
+## Homologação de séries
+Teste observações da mesma página e mercado com duas fontes diferentes. Confirme que radar e gráfico não cruzam os métodos e que registros manuais não sobrescrevem importações no mesmo instante.

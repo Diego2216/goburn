@@ -42,9 +42,9 @@ foreach (['a.niche'=>$niche,'a.language_code'=>$language,'a.funnel_type'=>$funne
     if ($value!=='') { $where.=" AND $column=?"; $params[]=$value; }
 }
 if ($view==='favorites') $where.=' AND fav.analysis_id IS NOT NULL';
-$previous="(SELECT prev.active_ads FROM observations prev WHERE prev.page_id=o.page_id AND prev.market=o.market AND prev.observed_at<o.observed_at ORDER BY prev.observed_at DESC LIMIT 1)";
+$previous="(SELECT prev.active_ads FROM observations prev WHERE prev.page_id=o.page_id AND prev.market=o.market AND BINARY prev.source_label=BINARY o.source_label AND (BINARY prev.source_url <=> BINARY o.source_url) AND prev.observed_at<o.observed_at ORDER BY prev.observed_at DESC LIMIT 1)";
 if ($view==='radar') $where.=" AND o.active_ads>$previous";
-$rows = $view==='profile' ? [] : query("SELECT a.id,a.title,a.editorial_text,a.source_url,a.page_id,a.published_at,a.niche,a.language_code,a.offer_market,a.funnel_type,a.product_type,ad.display_name,o.active_ads,o.observed_at,fav.analysis_id AS favorite,cp.analysis_id AS has_preview,cp.source_url AS preview_source,
+$rows = $view==='profile' ? [] : query("SELECT a.id,a.title,a.editorial_text,a.source_url,a.page_id,a.published_at,a.niche,a.language_code,a.offer_market,a.funnel_type,a.product_type,ad.display_name,o.active_ads,o.observed_at,o.source_label,fav.analysis_id AS favorite,cp.analysis_id AS has_preview,cp.source_url AS preview_source,
     $previous AS previous_count,CAST(o.active_ads AS SIGNED)-CAST($previous AS SIGNED) AS growth_delta
     FROM analyses a LEFT JOIN advertisers ad ON ad.page_id=a.page_id LEFT JOIN favorites fav ON fav.analysis_id=a.id AND fav.email=? LEFT JOIN creative_previews cp ON cp.analysis_id=a.id $latest WHERE $where
     ORDER BY $order LIMIT 21 OFFSET $offset",$params)->fetchAll(PDO::FETCH_ASSOC);
@@ -68,13 +68,13 @@ page('Central de inteligência');
 <?php if ($view==='profile'): ?>
 <section class="intel-panel"><p class="kicker">Minha conta</p><h2><?= h($_SESSION['email']) ?></h2><p><?= $role==='admin'?'Perfil de administrador':'Acesso de assinante ativo' ?></p><p>O acesso é validado a cada consulta. A cobrança e a renovação são administradas pela plataforma de pagamento.</p></section>
 <?php else: ?>
-<p class="kicker"><?= $view==='daily'?'Publicações de hoje (UTC)':($view==='favorites'?'Análises favoritas':($view==='radar'?'Crescimento desde a observação anterior':'Curadoria e observações')) ?></p>
+<p class="kicker"><?= $view==='daily'?'Publicações de hoje (UTC)':($view==='favorites'?'Análises favoritas':($view==='radar'?'Crescimento entre observações da mesma fonte':'Curadoria e observações')) ?></p>
 <div class="intel-metrics">
 <div class="intel-metric"><small>Páginas na curadoria</small><strong><?= (int)$stats['pages'] ?></strong></div>
 <div class="intel-metric"><small>Páginas com contagem · <?= h($market) ?></small><strong><?= (int)$stats['measured'] ?></strong></div>
 <div class="intel-metric"><small>Últimas contagens somadas · <?= h($market) ?></small><strong><?= $total===null?'—':number_format((int)$total,0,',','.') ?></strong></div>
 </div>
-<p class="intel-note">Último registro: <?= h($stats['last_checked'] ?? 'Nenhuma observação') ?><?= $stats['last_checked']?' UTC':'' ?>. Contagens registradas manualmente ou importadas de fontes autorizadas; não são estimativas de vendas nem monitoramento em tempo real.</p>
+<p class="intel-note">Último registro: <?= h($stats['last_checked'] ?? 'Nenhuma observação') ?><?= $stats['last_checked']?' UTC':'' ?>. Contagens manuais ou importadas de fontes autorizadas. O total pode combinar fontes e datas distintas; não representa vendas ou monitoramento em tempo real.</p>
 <form method="get" class="intel-controls">
 <input type="hidden" name="view" value="<?= h($view) ?>">
 <label>Buscar anunciante, título ou ID<input type="search" name="q" value="<?= h($search) ?>"></label>
@@ -96,8 +96,8 @@ foreach (array_slice($rows,0,20) as $row): ?>
 <form class="intel-favorite" method="post" action="?<?= h(http_build_query($filters)) ?>"><?= csrf() ?><input type="hidden" name="id" value="<?= (int)$row['id'] ?>"><button name="action" value="<?= $row['favorite']?'remove':'save' ?>"><?= $row['favorite']?'Remover favorito':'Salvar favorito' ?></button></form>
 <?php if ($row['page_id']): ?>
 <div class="intel-count"><strong><?= $row['active_ads']===null?'—':number_format((int)$row['active_ads'],0,',','.') ?></strong> <span>Anúncios observados</span>
-<?php if ($row['previous_count']!==null && $row['active_ads']!==null): $delta=(int)$row['active_ads']-(int)$row['previous_count']; ?><small class="<?= $delta>0?'intel-up':($delta<0?'intel-down':'') ?>"><?= $delta>0?'+':'' ?><?= $delta ?> desde o registro anterior</small><?php endif; ?></div>
-<small><?= h($row['observed_at'] ?? 'Sem contagem neste mercado') ?><?= $row['observed_at']?' UTC':'' ?></small>
+<?php if ($row['previous_count']!==null && $row['active_ads']!==null): $delta=(int)$row['active_ads']-(int)$row['previous_count']; ?><small class="<?= $delta>0?'intel-up':($delta<0?'intel-down':'') ?>"><?= $delta>0?'+':'' ?><?= $delta ?> desde o registro anterior da mesma fonte</small><?php endif; ?></div>
+<small><?= h($row['observed_at'] ?? 'Sem contagem neste mercado') ?><?= $row['observed_at']?' UTC · '.h($row['source_label']):'' ?></small>
 <?php endif; ?>
 <?php if($row['has_preview']): ?><figure class="creative-figure"><img class="creative-preview" src="midia.php?id=<?= (int)$row['id'] ?>" alt="Prévia autorizada do criativo" loading="lazy"><figcaption><a href="<?= h($row['preview_source']) ?>" target="_blank" rel="noopener noreferrer">Fonte da imagem ↗</a></figcaption></figure><?php endif; ?>
 <p class="analysis"><?= h($row['editorial_text']) ?></p>

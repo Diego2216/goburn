@@ -17,8 +17,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!$validPage || !$validMarket || $count === false) {
         $message = 'Confira a página, o mercado e o número de anúncios.';
     } else {
-        query('INSERT INTO observations (page_id,market,observed_at,active_ads) VALUES (?,?,UTC_TIMESTAMP(),?) ON DUPLICATE KEY UPDATE active_ads=VALUES(active_ads)', [$pageId,$market,$count]);
-        go('historico.php?'.http_build_query(['page'=>$pageId,'market'=>$market]));
+        $written=query("INSERT INTO observations (page_id,market,observed_at,active_ads,source_label,source_url) VALUES (?,?,UTC_TIMESTAMP(),?,'Consulta manual',NULL) ON DUPLICATE KEY UPDATE page_id=VALUES(page_id)", [$pageId,$market,$count])->rowCount();
+        if ($written===0) $message='Já existe uma observação para esse instante. Nenhum registro anterior foi alterado.';
+        else go('historico.php?'.http_build_query(['page'=>$pageId,'market'=>$market]));
     }
 }
 if ($role !== 'admin' && (!$validPage || !query('SELECT 1 FROM analyses WHERE page_id=? AND published_at <= UTC_TIMESTAMP() LIMIT 1', [$pageId])->fetchColumn())) {
@@ -37,9 +38,10 @@ page('Histórico');
 if ($validPage):
     $availableMarkets=query('SELECT DISTINCT market FROM observations WHERE page_id=? ORDER BY market',[$pageId])->fetchAll(PDO::FETCH_COLUMN);
     if (!$validMarket) $market=$availableMarkets[0] ?? 'BR';
-    $dailyRows=query("SELECT o.observed_at,o.active_ads FROM observations o JOIN (
-        SELECT MAX(observed_at) AS last_at FROM observations WHERE page_id=? AND market=? AND observed_at>=UTC_DATE()-INTERVAL ".($days-1)." DAY AND observed_at<=UTC_TIMESTAMP() GROUP BY DATE(observed_at)
-    ) d ON d.last_at=o.observed_at WHERE o.page_id=? AND o.market=? ORDER BY o.observed_at",[$pageId,$market,$pageId,$market])->fetchAll(PDO::FETCH_ASSOC);
+    $series=query("SELECT source_label,source_url FROM observations WHERE page_id=? AND market=? AND observed_at>=UTC_DATE()-INTERVAL ".($days-1)." DAY AND observed_at<=UTC_TIMESTAMP() ORDER BY observed_at DESC LIMIT 1",[$pageId,$market])->fetch(PDO::FETCH_ASSOC);
+    $dailyRows=$series ? query("SELECT o.observed_at,o.active_ads FROM observations o JOIN (
+        SELECT MAX(observed_at) AS last_at FROM observations WHERE page_id=? AND market=? AND BINARY source_label=BINARY ? AND (BINARY source_url <=> BINARY ?) AND observed_at>=UTC_DATE()-INTERVAL ".($days-1)." DAY AND observed_at<=UTC_TIMESTAMP() GROUP BY DATE(observed_at)
+    ) d ON d.last_at=o.observed_at WHERE o.page_id=? AND o.market=? ORDER BY o.observed_at",[$pageId,$market,$series['source_label'],$series['source_url'],$pageId,$market])->fetchAll(PDO::FETCH_ASSOC) : [];
     $sql = 'SELECT market,observed_at,active_ads,source_label,source_url FROM observations WHERE page_id=?';
     $args = [$pageId];
     $sql .= ' AND market=? AND observed_at>=UTC_DATE()-INTERVAL '.($days-1).' DAY AND observed_at<=UTC_TIMESTAMP()'; $args[]=$market;
@@ -47,7 +49,9 @@ if ($validPage):
 ?>
 <form method="get"><input type="hidden" name="page" value="<?= h($pageId) ?>"><label>Filtrar por mercado<input name="market" maxlength="3" value="<?= h($market) ?>"></label><label>Período<select name="days"><?php foreach ([7,14,30,90] as $d): ?><option value="<?= $d ?>" <?= $d===$days?'selected':'' ?>><?= $d ?> dias</option><?php endforeach; ?></select></label><button>Filtrar</button></form>
 <h2>Atividade da página <?= h($pageId) ?> · <?= h($market) ?></h2>
-<?php if ($dailyRows):
+<?php if ($dailyRows): ?>
+<p class="intel-note">Série do gráfico: <?= h($series['source_label']) ?>. Apenas observações com o mesmo rótulo e endereço de fonte da última consulta do período. A tabela abaixo mantém todas as fontes.</p>
+<?php
 $values=array_map('intval',array_column($dailyRows,'active_ads'));
 $peak=max($values); $avg=array_sum($values)/count($values);
 $start=strtotime(gmdate('Y-m-d').' UTC')-($days-1)*86400;
