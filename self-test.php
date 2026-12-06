@@ -11,6 +11,7 @@ require $base.'/intelligence.php';
 require $base.'/creatives.php';
 require $base.'/import_observations.php';
 require $base.'/lastlink.php';
+require $base.'/meta_archive.php';
 function assertCheck(bool $ok,string $label): void {
     if (!$ok) throw new RuntimeException($label);
     echo "[OK] $label\n";
@@ -43,4 +44,8 @@ assertCheck(str_contains(workspaceIcon('chart'),'<svg') && str_contains(workspac
 assertCheck(integrationCheckoutValid('https://lastlink.com/p/C840E4FB4/checkout-payment') && !integrationCheckoutValid('https://lastlink.com.example.invalid/p/test'),'Checkout oficial');
 assertCheck(integrationProductValid('81606f20-5ef7-4d54-b420-6024a8f36046') && !integrationProductValid('C840E4FB4'),'ID do produto distinto da oferta');
 assertCheck(integrationTestReceipt(__DIR__.'/nonexistent-test-directory',str_repeat('a',64))===null,'Sem recibo nao ha teste confirmado');
+assertCheck(!metaArchiveReady([])&&metaArchiveReady(['token'=>str_repeat('x',32),'version'=>'v27.0']),'Configuracao Meta');
+assertCheck(metaArchiveParams('PT','123')['ad_type']==='ALL'&&metaArchiveParams('GB','123','abc')['after']==='abc','Consulta Meta comercial');
+foreach(['BR','US'] as $country){try{metaArchiveParams($country,'123');throw new RuntimeException('Mercado indevido');}catch(InvalidArgumentException $e){}}
+assertCheck(metaArchiveError(400,190)==='token_invalido_ou_expirado'&&metaArchiveError(429,0)==='limite_de_consultas','Erros Meta sem segredos');
 echo "TESTES LOCAIS OK: sem envio, pagamento ou alteracao do banco.\n";
