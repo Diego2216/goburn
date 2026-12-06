@@ -44,8 +44,8 @@ if (is_file($configPath)) {
 </div>
 <div class="product-preview"><div class="preview-head"><img src="<?= assetUrl('assets/goburn.webp') ?>" alt="" width="32" height="32"><strong>GoBurn</strong><small>Visão do produto</small></div><div class="preview-body"><aside aria-label="Exemplo de navegação"><span>Descobrir</span><span>Hoje</span><span>Favoritos</span><span>Radar de variações</span></aside><div><p class="preview-label">Pesquisa de ofertas</p><h2><?= $sample?h($sample['title']):'Análises e histórico' ?></h2><p><?= $sample?'Amostra pública disponível':'A curadoria inicial está em preparação.' ?></p><div class="preview-fields"><span>Nicho</span><span>Mercado</span><span>Estrutura</span></div><p class="preview-note">Amostra da estrutura da plataforma. Sem indicadores fictícios.</p></div></div></div>
 </div>
-<section class="method-strip" id="metodo"><span>Fonte original identificada</span><span>Contagem com data e mercado</span><span>Atividade não é venda</span></section>
-<section class="product-story"><div><p class="kicker">Seu processo de pesquisa</p><h2>Da pesquisa dispersa à análise organizada.</h2><p>Reúna suas referências em um só lugar. Compare ofertas por nicho, idioma e formato de venda, sempre com a fonte original.</p></div><div class="story-steps"><article><b>01</b><h3>Descubra</h3><p>Filtre análises editoriais e confira o anúncio original.</p></article><article><b>02</b><h3>Acompanhe</h3><p>Compare observações da mesma fonte e mercado.</p></article><article><b>03</b><h3>Organize</h3><p>Salve referências para consultar novamente.</p></article></div></section>
+<section class="method-strip" aria-label="Princípios da curadoria"><span>Fonte original identificada</span><span>Contagem com data e mercado</span><span>Atividade não é venda</span></section>
+<section class="product-story" id="metodo" tabindex="-1" aria-labelledby="method-title"><div><p class="kicker">Método GoBurn</p><h2 id="method-title">Da pesquisa dispersa à análise organizada.</h2><p>Reúna suas referências em um só lugar. Compare ofertas por nicho, idioma e formato de venda, sempre com a fonte original.</p><p class="intel-note">Cada observação registra a fonte, o mercado e a data da consulta. Comparamos apenas contagens de fontes e mercados equivalentes. A atividade observada não comprova vendas nem faturamento.</p></div><div class="story-steps"><article><b>01</b><h3>Descubra</h3><p>Identifique anúncios e ofertas em fontes autorizadas. Consulte o anúncio original e a classificação editorial por nicho, idioma e estrutura.</p></article><article><b>02</b><h3>Acompanhe</h3><p>Acompanhe o histórico de contagens registradas na mesma fonte e mercado, respeitando as datas de consulta.</p></article><article><b>03</b><h3>Organize</h3><p>Salve suas referências e use a análise editorial para orientar sua própria pesquisa, antes de decidir investir em tráfego.</p></article></div></section>
 <div class="cards">
 <section class="panel" id="amostra" aria-labelledby="sample">
 <h2 id="sample">Amostra da curadoria</h2>
@@ -58,7 +58,7 @@ if (is_file($configPath)) {
 <a href="<?= h($sample['source_url']) ?>">Consultar anúncio original ↗</a>
 <?php endif; ?>
 <?php else: ?>
-<p>Nenhuma análise pública publicada até o momento.</p><a href="#metodo">Conheça nosso método</a>
+<p>Nenhuma análise pública publicada até o momento.</p><a class="button btn--secondary method-link" href="#metodo">Conheça nosso método <span aria-hidden="true">↑</span></a>
 <?php endif; ?>
 </section>
 <section class="panel subscription-panel"><h2>Assinatura GoBurn</h2><p>Acesse o catálogo de análises e consulte o anúncio original de cada oferta.</p>

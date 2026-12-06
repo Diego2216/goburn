@@ -167,3 +167,8 @@ body>main,body>.top{min-width:0}
   .preview-head small{max-width:45%;text-align:right}
 }
 @media(max-width:420px){.intel-nav{gap:.25rem;padding:.65rem}.intel-nav form{width:100%}.intel-nav form button{width:100%}.hero .product-preview{max-width:100%}.method-strip{flex-direction:column}}
+
+/* Anchor navigation: land on the actual methodology, not the principles strip. */
+#metodo{scroll-margin-top:calc(var(--header-height,5.2rem) + 1rem)}
+#metodo:focus-visible{outline:2px solid var(--brand);outline-offset:4px}
+.method-link{display:inline-flex;align-items:center;gap:.75rem;margin-top:.5rem;text-decoration:none}
