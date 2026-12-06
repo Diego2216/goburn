@@ -26,14 +26,14 @@ if ($role !== 'admin' && (!$validPage || !query('SELECT 1 FROM analyses WHERE pa
     http_response_code(404);
     exit('Página indisponível.');
 }
-page('Histórico');
+page($role==='admin'?'Registro e histórico de contagens':'Histórico',true);
 ?>
-<nav aria-label="Navegação da página"><a href="painel.php">Catálogo</a><?php if ($role==='admin'): ?><a href="admin.php">Editar curadoria</a><?php endif; ?></nav>
+<?php if($role==='admin'): workspaceStart('history'); else: ?><nav aria-label="Navegação da página"><a href="painel.php">Voltar à central</a></nav><?php endif; ?>
 <?php if ($role==='admin'): ?>
-<form method="post"><?= csrf() ?>
+<section class="workspace-form-card"><h2>Registrar observação</h2><p class="workspace-hint">Informe somente a contagem realmente observada. O horário atual será registrado em UTC.</p><form method="post"><?= csrf() ?>
 <label>ID da página anunciante<input name="page" required pattern="[0-9]{1,64}" value="<?= h($pageId) ?>"></label>
 <label>Mercado (ex. BR)<input name="market" required pattern="[A-Za-z]{2,3}" value="<?= h($market) ?>"></label>
-<label>Anúncios ativos na consulta atual<input type="number" min="0" max="4294967295" name="count" required></label><button class="btn--secondary">Registrar contagem</button></form>
+<label>Anúncios ativos na consulta atual<input type="number" min="0" max="4294967295" name="count" required></label><button class="btn--secondary">Registrar contagem</button></form></section>
 <?php endif; if ($message): ?><p role="alert"><?= h($message) ?></p><?php endif;
 if ($validPage):
     $availableMarkets=query('SELECT DISTINCT market FROM observations WHERE page_id=? ORDER BY market',[$pageId])->fetchAll(PDO::FETCH_COLUMN);
@@ -81,4 +81,4 @@ if($segment)$segments[]=$segment;
 <?php if (!$rows): ?><p>Nenhuma observação neste período. Selecione outro período ou mercado.</p><?php else: ?>
 <div class="intel-table"><table><thead><tr><th>Consulta (Brasília)</th><th>Mercado</th><th>Anúncios ativos</th><th>Fonte</th></tr></thead><tbody>
 <?php foreach ($rows as $row): ?><tr><td><?= h(localDate($row['observed_at'])) ?></td><td><?= h($row['market']) ?></td><td><?= (int)$row['active_ads'] ?></td><td><?= h($row['source_label']) ?><?php if($row['source_url'] && parse_url($row['source_url'],PHP_URL_SCHEME)==='https'): ?> <a href="<?= h($row['source_url']) ?>" target="_blank" rel="noopener noreferrer">Consultar</a><?php endif; ?></td></tr><?php endforeach; ?>
-</tbody></table></div><?php endif; endif; ?></main></body></html>
+</tbody></table></div><?php endif; elseif($role==='admin'): workspaceEmpty('Selecione uma página','Informe o ID e o mercado para registrar uma observação e consultar o histórico.'); endif; if($role==='admin')workspaceEnd(); ?></main></body></html>

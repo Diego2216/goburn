@@ -37,4 +37,6 @@ assertCheck(password_verify($temporary,$hash) && !password_verify('senha-incorre
 $welcome=credentialEmailMessage('editor@example.invalid',$temporary);
 assertCheck(str_contains($welcome,'Subject: GoBurn - Seu login e senha') && str_contains($welcome,$temporary),'Modelo de credenciais');
 assertCheck(str_contains(recoveryEmailMessage('editor@example.invalid','012345abcd'),'Subject: GoBurn - Recuperar senha'),'Modelo de recuperacao');
+assertCheck(count(adminMenu())===7 && adminMenu()['curation'][0]==='admin.php','Navegacao administrativa');
+assertCheck(str_contains(workspaceIcon('chart'),'<svg') && str_contains(workspaceIcon('chart'),'aria-hidden="true"'),'Icones locais acessiveis');
 echo "TESTES LOCAIS OK: sem envio, pagamento ou alteracao do banco.\n";
