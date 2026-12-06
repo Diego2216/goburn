@@ -17,6 +17,7 @@
     root.dataset.motion=mode;
     if(control){control.value=mode;control.disabled=reduced.matches;control.title=reduced.matches?'Preferência do sistema por movimento reduzido':'';}
     networks.forEach(n=>n.refresh());
+    if(mode!=='ultra') document.querySelectorAll('.intel-card,.intel-metric,.hero .button,[data-network]').forEach(el=>['--gb-rx','--gb-ry','--gb-lift','--gb-mx','--gb-my','--gb-px','--gb-py'].forEach(k=>el.style.removeProperty(k)));
     if(!active()) document.querySelectorAll('.gb-enter,.gb-reveal,.gb-draw').forEach(el=>el.classList.remove('gb-enter','gb-reveal','gb-draw'));
   }
   root.classList.add('motion-ready');
@@ -97,11 +98,31 @@
   if('IntersectionObserver'in window){const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){count(x.target);io.unobserve(x.target)}}));numbers.forEach(el=>io.observe(el));}
   else numbers.forEach(count);
   document.querySelectorAll('.motion-chart-line').forEach(el=>{if(active())el.classList.add('gb-draw')});
+  // Decorative decoder: never scramble semantic headings, prices or real data.
+  document.querySelectorAll('.motion-radar-copy .kicker').forEach(el=>{
+    if(!active())return;
+    const value=el.textContent, glyphs='01/+', visual=document.createElement('span');
+    const sr=document.createElement('span');sr.className='gb-sr-only';sr.textContent=value;
+    visual.setAttribute('aria-hidden','true');visual.textContent=value;el.replaceChildren(sr,visual);
+    const start=performance.now();
+    function decode(now){const p=!active()||document.hidden?1:Math.min(1,(now-start)/480);
+      visual.textContent=[...value].map((ch,i)=>ch===' '||i<Math.floor(value.length*p)?ch:glyphs[Math.floor(Math.random()*glyphs.length)]).join('');
+      if(p<1)requestAnimationFrame(decode);else el.textContent=value;
+    }requestAnimationFrame(decode);
+  });
+  // Skeleton only while a real image is pending; fail gracefully on network error.
+  document.querySelectorAll('.creative-figure img').forEach(img=>{
+    const figure=img.closest('.creative-figure');
+    if(img.complete){if(!img.naturalWidth)figure.classList.add('gb-media-error');return}
+    figure.classList.add('gb-media-loading');
+    img.addEventListener('load',()=>figure.classList.remove('gb-media-loading'),{once:true});
+    img.addEventListener('error',()=>{figure.classList.remove('gb-media-loading');figure.classList.add('gb-media-error')},{once:true});
+  });
   // Real server feedback, never fabricated success. Existing inline message remains.
   const status=document.querySelector('main [role="alert"],main [role="status"]');
   if(status&&active()&&status.textContent.trim()){
     const toast=document.createElement('div');toast.className='gb-toast';toast.setAttribute('aria-hidden','true');if(status.getAttribute('role')==='alert')toast.dataset.error='';
-    const msg=document.createElement('span');msg.textContent=status.textContent.trim();toast.append(msg);const close=document.createElement('button');close.type='button';close.textContent='×';close.tabIndex=-1;close.addEventListener('click',()=>toast.remove());toast.append(close);document.body.append(toast);setTimeout(()=>toast.remove(),5000);
+    const msg=document.createElement('span');msg.textContent=status.textContent.trim();toast.append(msg);toast.addEventListener('pointerdown',()=>toast.remove());document.body.append(toast);setTimeout(()=>toast.remove(),5000);
   }
   // Show indeterminate feedback only during actual native submission. No disabled submitter.
   document.querySelectorAll('form').forEach(form=>form.addEventListener('submit',()=>{if(active())form.classList.add('gb-submitting')}));
