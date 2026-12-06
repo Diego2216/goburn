@@ -36,7 +36,7 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
 }
 page('Editar curadoria');
 ?>
-<nav><a href="painel.php">Catálogo</a> · <a href="admin.php">Nova análise</a> · <a href="historico.php">Registrar contagem</a> · <a href="anunciantes.php">Anunciantes</a></nav>
+<nav><a href="gestao.php">Gestão</a> · <a href="painel.php">Catálogo</a> · <a href="admin.php">Nova análise</a> · <a href="historico.php">Registrar contagem</a> · <a href="anunciantes.php">Anunciantes</a></nav>
 <?php if ($error): ?><p role="alert"><?= h($error) ?></p><?php elseif (isset($_GET['saved'])): ?><p role="status">Análise salva.</p><?php endif; ?>
 <form method="post"><?= csrf() ?>
 <label>Título<input name="title" maxlength="200" required value="<?= h($row['title']) ?>"></label>

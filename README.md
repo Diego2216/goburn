@@ -31,3 +31,5 @@ Consulte [deploy/INSTALACAO.md](deploy/INSTALACAO.md). Gere o pacote com `python
 
 ## Inteligência de anúncios
 A migração 004_intelligence.sql adiciona cadastro de anunciantes, classificação editorial e favoritos privados. Aplique após 003; em instalações existentes, faça backup e importe somente a migração pendente. O radar classifica aumentos entre observações do mesmo mercado, não vendas. Consulte deploy/INSTALACAO.md.
+
+O administrativo inclui `gestao.php`: indicadores operacionais, consulta paginada de assinantes ativos e inativos e atalhos para a curadoria. Não há receita fictícia nem alteração manual do direito de acesso.

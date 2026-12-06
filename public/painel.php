@@ -61,7 +61,7 @@ page('Central de inteligência');
 <a class="<?= $view==='favorites'?'current':'' ?>" href="<?= h(navUrl('favorites',$market)) ?>">Favoritos</a>
 <a class="<?= $view==='radar'?'current':'' ?>" href="<?= h(navUrl('radar',$market)) ?>">Radar de crescimento</a>
 <a class="<?= $view==='profile'?'current':'' ?>" href="<?= h(navUrl('profile',$market)) ?>">Meu perfil</a>
-<?php if ($role==='admin'): ?><a href="admin.php">Administrar análises</a><a href="anunciantes.php">Anunciantes</a><a href="historico.php">Registrar contagem</a><?php endif; ?>
+<?php if ($role==='admin'): ?><a href="gestao.php">Gestão</a><a href="admin.php">Administrar análises</a><a href="anunciantes.php">Anunciantes</a><a href="historico.php">Registrar contagem</a><?php endif; ?>
 <form method="post" action="login.php"><?= csrf() ?><button name="action" value="logout">Sair</button></form>
 </aside>
 <div class="intel-content">

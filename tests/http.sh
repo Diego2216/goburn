@@ -17,11 +17,28 @@ post login.php -d action=request -d email=editor@example.invalid
 code=$(sed -n 's/.*Seu código de acesso: \([0-9a-f]*\).*/\1/p' "$GOBURN_TEST_MAIL")
 test "${#code}" -eq 10
 post login.php -d action=verify -d email=editor@example.invalid -d "code=$code"
+get gestao.php
+grep -q 'Indicadores operacionais' "$page"
+get 'gestao.php?view=members'
+grep -q 'Assinantes e direitos de acesso' "$page"
 get admin.php
 grep -q 'Nova análise' "$page"
-post admin.php -d action=publish -d visibility=subscriber -d title=CURADORIA_EXCLUSIVA -d editorial_text=EXCLUSIVA_TESTE -d source_url=https://example.com
+post admin.php -d action=publish -d visibility=subscriber -d title=CURADORIA_EXCLUSIVA -d editorial_text=EXCLUSIVA_TESTE -d source_url=https://example.com -d niche=educacao -d language_code=pt -d funnel_type=quiz -d offer_market=BR -d product_type=digital
 get painel.php
 grep -q EXCLUSIVA_TESTE "$page"
+get 'painel.php?funnel=quiz&niche=educacao&language=pt&offer_market=BR&product=digital'
+grep -q EXCLUSIVA_TESTE "$page"
+get 'painel.php?funnel=vsl'
+! grep -q EXCLUSIVA_TESTE "$page" || exit 1
+get 'painel.php'
+id=$(sed -n 's/.*name="id" value="\([0-9]*\)".*/\1/p' "$page" | head -1)
+test -n "$id"
+post painel.php -d action=save -d "id=$id"
+get 'painel.php?view=favorites'
+grep -q EXCLUSIVA_TESTE "$page"
+post 'painel.php?view=favorites' -d action=remove -d "id=$id"
+get 'painel.php?view=favorites'
+! grep -q EXCLUSIVA_TESTE "$page" || exit 1
 get ''
 ! grep -q EXCLUSIVA_TESTE "$page" || exit 1
 get admin.php
