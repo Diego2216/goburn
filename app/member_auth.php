@@ -28,7 +28,7 @@ function authenticateMember(string $email,string $password): ?array {
             password_verify($password,password_hash('dummy-not-an-account',PASSWORD_DEFAULT));
             return null;
         }
-        if ($row['locked'] || $row['expired'] || memberRole($email)!=='member') {
+        if ($row['locked'] || $row['expired'] || memberRole($email)===null) {
             $db->commit(); return null;
         }
         if (!password_verify($password,$row['password_hash'])) {
@@ -42,7 +42,7 @@ function authenticateMember(string $email,string $password): ?array {
     } catch(Throwable $e) { if($db->inTransaction())$db->rollBack(); throw $e; }
 }
 function changeInitialPassword(string $email,string $version,string $password): ?string {
-    if (!validMemberPassword($password) || memberRole($email)!=='member') return null;
+    if (!validMemberPassword($password) || memberRole($email)===null) return null;
     $db=database(); $db->beginTransaction();
     try {
         $row=query('SELECT password_hash FROM member_credentials WHERE email=? AND must_change=1 AND temporary_until>UTC_TIMESTAMP() FOR UPDATE',[$email])->fetchColumn();
@@ -53,12 +53,45 @@ function changeInitialPassword(string $email,string $version,string $password): 
     } catch(Throwable $e) { if($db->inTransaction())$db->rollBack(); throw $e; }
 }
 function memberSessionValid(string $email,string $version): bool {
-    if ($version==='' || memberRole($email)!=='member') return false;
+    if ($version==='' || memberRole($email)===null) return false;
     $hash=query('SELECT password_hash FROM member_credentials WHERE email=? AND must_change=0',[$email])->fetchColumn();
     return is_string($hash) && hash_equals(credentialVersion($hash),$version);
 }
 function startMemberSession(string $email,string $version): never {
     session_regenerate_id(true);
-    $_SESSION=['email'=>$email,'credential_version'=>$version,'last_seen'=>time(),'csrf'=>bin2hex(random_bytes(32))];
-    go('painel.php');
+    $role=memberRole($email);
+    if (!$role) { $_SESSION=[]; go('login.php'); }
+    $_SESSION=['email'=>$email,'role'=>$role,'credential_version'=>$version,'last_seen'=>time(),'csrf'=>bin2hex(random_bytes(32))];
+    go($role==='admin'?'gestao.php':'painel.php');
+}
+
+/** Only the first valid access grant may issue an automatic credential. */
+function issueFirstMemberPassword(string $email): ?string {
+    if (memberRole($email)!=='member') return null;
+    $password=newTemporaryPassword();
+    $hash=password_hash($password,PASSWORD_DEFAULT);
+    $written=query("INSERT INTO member_credentials(email,password_hash,must_change,temporary_until,attempts,locked_until,updated_at) VALUES (?,?,1,UTC_TIMESTAMP()+INTERVAL 48 HOUR,0,NULL,UTC_TIMESTAMP()) ON DUPLICATE KEY UPDATE email=VALUES(email)",[$email,$hash])->rowCount();
+    return $written===1 ? $password : null;
+}
+function currentCredentialVersion(string $email): string {
+    $hash=query('SELECT password_hash FROM member_credentials WHERE email=?',[$email])->fetchColumn();
+    return is_string($hash)?credentialVersion($hash):'';
+}
+/** The caller must hold a recently verified, one-time recovery session. */
+function recoverAccountPassword(string $email,string $expected,string $password): ?string {
+    if (!validMemberPassword($password) || memberRole($email)===null) return null;
+    $db=database();$db->beginTransaction();
+    try {
+        $old=query('SELECT password_hash FROM member_credentials WHERE email=? FOR UPDATE',[$email])->fetchColumn();
+        $version=is_string($old)?credentialVersion($old):'';
+        if (!hash_equals($expected,$version) || (is_string($old)&&password_verify($password,$old))) { $db->commit();return null; }
+        $hash=password_hash($password,PASSWORD_DEFAULT);
+        if ($old===false) {
+            query('INSERT INTO member_credentials(email,password_hash,must_change,temporary_until,attempts,locked_until,updated_at) VALUES (?,?,0,NULL,0,NULL,UTC_TIMESTAMP())',[$email,$hash]);
+        } else {
+            query('UPDATE member_credentials SET password_hash=?,must_change=0,temporary_until=NULL,attempts=0,locked_until=NULL,updated_at=UTC_TIMESTAMP() WHERE email=?',[$hash,$email]);
+        }
+        query('DELETE FROM login_codes WHERE email=?',[$email]);
+        $db->commit();return credentialVersion($hash);
+    } catch(Throwable $e) { if($db->inTransaction())$db->rollBack();throw $e; }
 }

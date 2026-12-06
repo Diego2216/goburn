@@ -1,6 +1,8 @@
-# Acesso de assinantes por senha
-- Antes de publicar, aplique manualmente sql/007_member_credentials.sql no banco bdgoburn, com backup. O deploy automatico verifica a nova tabela e bloqueia a copia enquanto faltar. Nao execute novamente as migracoes anteriores.
-- Login de assinante: /login.php, e-mail da compra e senha. Gestao: /admin-login.php, OTP exclusivo do administrador. Nenhuma mensagem SMTP e enviada no login de clientes.
-- Gestao > Assinantes: para uma assinatura ativa, gerar ou redefinir senha. A credencial temporaria e exibida uma unica vez, expira em 48 horas e deve ser enviada individualmente por WhatsApp, apos validar identidade. O assinante escolhe nova senha na primeira entrada. Nao salve a senha em texto puro.
-- Lastlink continua sendo fonte da permissao; cancelar o acesso bloqueia a sessao. Redefinir senha invalida sessoes de cliente. Cinco erros por conta geram bloqueio de 15 minutos.
-- Testes reais: criar assinatura de homologacao controlada, gerar senha, entrar, trocar senha, verificar acesso, redefinir, testar senha antiga e revogacao. Nao criar assinantes ficticios em producao.
+# Acesso unificado por senha
+- /login.php e /login.php?mode=admin usam email e senha. O papel real e definido no servidor; administrador vai para gestao.php, assinante ativo para painel.php.
+- /admin-login.php e exclusivamente cadastro/recuperacao de senha: valida o codigo enviado ao email autorizado, cria sessao restrita por 10 minutos e exige senha nova. Nao libera painel diretamente. Sessoes anteriores a esta versao expiram na proxima consulta.
+- Administrador inicial: abra Login > Esqueci ou ainda nao tenho senha. Solicite codigo, valide e defina senha propria com no minimo 12 bytes. Depois o login nao depende do SMTP.
+- Webhook Lastlink: somente evento real de inicio aceito e permissao ativa pode gerar a primeira credencial. Eventos duplicados e renovacoes nao redefinem senha. SMTP aceito nao comprova entrega. Falha de envio permite gerar outra senha pela gestao. Nao guardar senha temporaria em texto puro.
+- Gestao > Assinantes: gerar para WhatsApp ou gerar e enviar por email. Cada redefinicao invalida a senha anterior e sessoes. Nao enviar em grupos. Senha temporaria expira em 48 horas e exige troca.
+- Sem nova migracao: usa member_credentials (007) e login_codes (002). Vendas continuam desabilitadas ate homologacao Lastlink.
+- Testar no ambiente real: cadastro administrativo, logout, login por senha, recuperação, assinante ativo, primeira troca, eventos repetidos, bloqueio e cancelamento.

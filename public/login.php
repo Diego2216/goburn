@@ -29,7 +29,7 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
             $_SESSION=['pending_member'=>['email'=>$email,'version'=>$result['version'],'expires'=>time()+600],'csrf'=>bin2hex(random_bytes(32))];
             go('login.php');
         }
-        $message='Não foi possível entrar. Confira seu login e senha ou solicite um novo acesso ao suporte pelo WhatsApp.';
+        $message='Não foi possível entrar. Confira o e-mail e a senha. Se ainda não cadastrou sua senha, utilize a opção de recuperação.';
     }
     if ($action==='change' && $pending) {
         $password=is_string($_POST['password']??null)?$_POST['password']:'';
@@ -42,17 +42,18 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
         }
     }
 }
-if (isset($_SESSION['email'])) go('painel.php');
-page('Login');
+if (isset($_SESSION['email'])) go(memberRole($_SESSION['email'])==='admin'?'gestao.php':'painel.php');
+$adminMode=($_GET['mode']??'')==='admin';
+page($adminMode?'Entrar na gestão':'Login');
 ?>
 <div class="login-layout"><section class="login-box">
-<p class="kicker">Acesso do assinante</p>
+<p class="kicker"><?= $adminMode?'Acesso administrativo':'Acesso GoBurn' ?></p>
 <h2><?= $pending?'Crie sua senha definitiva':'Entre na sua conta' ?></h2>
-<p><?= $pending?'Por segurança, substitua a senha temporária enviada pelo WhatsApp.':'Use o e-mail da assinatura e a senha recebida pelo WhatsApp.' ?></p>
+<p><?= $pending?'Por segurança, substitua a senha temporária enviada pelo WhatsApp ou e-mail.':'Informe seu e-mail e senha. No primeiro acesso, utilize a senha temporária recebida pelo WhatsApp ou e-mail.' ?></p>
 <?php if($message): ?><p role="alert"><?= h($message) ?></p><?php endif; ?>
 <?php if(!isHttps()): ?><p class="login-security">Acesse somente pela conexão segura.</p><a class="button btn--secondary" href="https://goburn.com.br/login.php">Abrir acesso seguro</a>
 <?php elseif($pending): ?><form method="post"><?= csrf() ?><label>Nova senha<input type="password" name="password" autocomplete="new-password" minlength="12" maxlength="72" required></label><label>Confirmar senha<input type="password" name="confirm" autocomplete="new-password" minlength="12" maxlength="72" required></label><button class="btn--primary" name="action" value="change">Salvar e entrar</button></form><form method="post"><?= csrf() ?><button class="btn--ghost" name="action" value="cancel">Cancelar</button></form>
 <?php else: ?><form method="post"><?= csrf() ?><label>Login (e-mail)<input type="email" name="email" autocomplete="username" required maxlength="254" value="<?= h($email) ?>"></label><label>Senha<input type="password" name="password" autocomplete="current-password" required maxlength="72"></label><button class="btn--primary" name="action" value="login">Entrar</button></form>
-<p class="login-help">Esqueceu a senha? Solicite a redefinição pelo canal de atendimento no WhatsApp. Nunca compartilhe sua senha definitiva.</p><?php endif; ?>
-<a href="admin-login.php">Entrar na gestão</a>
+<p class="login-help"><a href="admin-login.php">Esqueci ou ainda não tenho senha</a></p><p class="login-help">Nunca compartilhe sua senha definitiva. Se necessário, procure o atendimento pelo WhatsApp.</p><?php endif; ?>
+<a href="<?= $adminMode?'login.php':'login.php?mode=admin' ?>"><?= $adminMode?'Login GoBurn':'Entrar na gestão' ?></a>
 </section></div></main></body></html>
