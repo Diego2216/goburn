@@ -86,10 +86,12 @@ function sendGoBurnMessage(string $email,string $message): bool
         ])) return false;
         $ok = curl_exec($curl);
         $response = (int)curl_getinfo($curl,CURLINFO_RESPONSE_CODE);
+        $duration = (int)round(1000*(float)curl_getinfo($curl,CURLINFO_TOTAL_TIME));
         if ($ok===false || $response!==250) {
-            error_log('GoBurn: falha SMTP; codigo '.curl_errno($curl).'/'.$response);
+            error_log('GoBurn: falha SMTP; codigo '.curl_errno($curl).'/'.$response.'; tempo_ms='.$duration);
             return false;
         }
+        error_log('GoBurn: SMTP aceito; tempo_ms='.$duration);
         return true;
     } catch (Throwable $error) {
         error_log('GoBurn: falha no transporte SMTP.');

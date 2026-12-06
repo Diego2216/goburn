@@ -11,3 +11,7 @@ Referências oficiais consultadas:
 6. Caso SMTP falhe, consultar Gestão > Assinantes e gerar nova senha para entrega privada. Não reemitir automaticamente em renovação.
 7. A rotina tests/member_credentials.php usa somente o banco isolado goburn_test. Não executar na produção. GitHub Actions segue manual.
 8. Revogar a conta local de homologação e revisar indicadores antes de abrir vendas. Manter sales_enabled=false até autorização.
+
+## Configurador privado
+O script configure-lastlink.php automatiza a gravacao dos tres dados comerciais e a chave privada, com backup e vendas desabilitadas. Use --status para conferir sem expor valores, --configure para preencher e --webhook-url apenas no terminal privado. O formato UUID e o checkout oficial /p/ sao os formatos previstos; se a conta fornecer um formato diferente, validar antes de aceitar.
+O script homologacao-acesso.php permite conferir e revogar exclusivamente o registro local identificado por homologacao-goburn-local. Nao executa pagamentos.
