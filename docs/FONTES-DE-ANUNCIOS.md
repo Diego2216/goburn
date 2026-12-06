@@ -7,3 +7,6 @@
 Não há fonte automática comercial global aprovada para GoBurn. Não comprar serviço nem usar credenciais, proxies, endpoints internos ou scraping sem autorização. MVP inicia com curadoria editorial e contagens manuais, mais CSV de fonte autorizada (006). Não misturar contagens de métodos diferentes sem validação. Registrar fonte, mercado, hora UTC, metodologia e cobertura. Comparação de contagens não implica faturamento.
 ## Aceitação futura de fornecedor
 Confirmar autorização de coleta e redistribuição comercial, mercados BR/US, definição de anúncio ativo, completude/paginação, latência, custo por mil consultas, retenção, limites, direitos de criativos, amostra auditável e contrato. Só então criar adaptador automatizado.
+
+## Séries comparáveis
+O radar compara registros da mesma página, mercado, rótulo e URL da fonte. O gráfico seleciona a série da consulta mais recente do período. O operador ainda deve garantir metodologia e cobertura equivalentes.
