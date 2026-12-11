@@ -1,0 +1,17 @@
+# FAST TRACK — ZERO COST | GoBurn Core
+
+## Fase 1 — diagnóstico externo isolado
+- [x] Implementar serviço sem dependências de terceiros (Node.js nativo, somente no Render).
+- [x] Health do Core, verificação HTTP HEAD fixa da Home/login e cache de 60 s, sem redirecionamentos.
+- [x] Testes unitários e de rotas; execução obrigatória no build Render.
+- [ ] Homologar deploy e endpoints no Render.
+- [ ] Confirmar versão instalada e resultado do deploy Locaweb (relato autenticado e sanitizado).
+- [ ] Centralizar backlog, testes de regressão PHP e critérios de aceite.
+- [ ] Preparar homologação PHP/MySQL isolada sem dados reais.
+- [ ] Cloudflare: configurar apenas após autorização de conta, verificar franquia gratuita; não alterar DNS nesta fase.
+- [ ] Migrações controladas, backups e restauração testada com autorização para produção.
+- [ ] Ciclos de desenvolvimento e alertas com checkpoints.
+
+Restrições: plano Free; sem banco novo, cartão, serviços pagos, keep-alive artificial, acesso remoto arbitrário, segredo, PII, dados de clientes, pagamento, DNS ou mudanças na produção. O Core verifica apenas HTTP público, não comprova versão nem integridade do banco. Render pode dormir e compartilha franquias com outros serviços. Não persistir dados no disco efêmero. Nenhuma tarefa em background contínuo é habilitada por este código. 
+
+Build: node --test core/server.test.mjs. Start: node core/server.mjs. Rotas GET /, /healthz, /api/status. O endpoint de status é público e só expõe resultados de HTTP públicos; futuras informações internas requerem autenticação. Não adicionar parâmetros de URL arbitrários.
