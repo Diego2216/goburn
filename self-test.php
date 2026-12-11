@@ -7,6 +7,7 @@ restore_exception_handler();
 require_once $base.'/smtp.php';
 require_once $base.'/member_auth.php';
 require_once $base.'/integration_setup.php';
+require_once $base.'/deploy_receipt.php';
 require $base.'/intelligence.php';
 require $base.'/creatives.php';
 require $base.'/import_observations.php';
@@ -51,4 +52,5 @@ assertCheck(metaArchiveError(400,190)==='token_invalido_ou_expirado'&&metaArchiv
 assertCheck(metaLibraryReference('https://www.facebook.com/ads/library/?id=123&country=BR')['url']==='https://www.facebook.com/ads/library/?id=123','Referencia oficial canonica');
 assertCheck(count(metaLibraryBatch("https://www.facebook.com/ads/library/?id=123\nhttps://facebook.com/ads/library/?id=123&country=US"))===1,'Deduplicacao de links');
 foreach(['https://facebook.com.example.invalid/ads/library/?id=123','https://www.facebook.com/ads/library/?id=123&id=456','https://www.facebook.com/ads/library/?id=abc'] as $bad){try{metaLibraryReference($bad);throw new RuntimeException('Link indevido');}catch(InvalidArgumentException $e){}}
+assertCheck(deploymentReceipt(__DIR__.'/nonexistent-deploy-state')['state']==='unverified','Recibo ausente nao confirma deploy');
 echo "TESTES LOCAIS OK: sem envio, pagamento ou alteracao do banco.\n";
