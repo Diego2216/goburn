@@ -1,0 +1,13 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {checkReceipt,expectedReceipt,receiptUrl} from './receipt.mjs';
+const commit='f560175f5f54356f30c0ad41a821585152aa1063';
+const response=(data)=>new Response(JSON.stringify(data),{headers:{'content-type':'application/json'}});
+const valid={scope:'deploy_receipt_only',state:'recorded',receipt:expectedReceipt(commit)};
+test('matches fixed URL and never follows redirects',async()=>{const r=await checkReceipt(commit,async(u,o)=>{assert.equal(u,receiptUrl);assert.equal(o.redirect,'manual');return response(valid)});assert.equal(r.state,'receipt_matches');assert.equal(Object.keys(r).length,2)});
+test('mismatch',async()=>assert.equal((await checkReceipt('a'.repeat(40),async()=>response(valid))).state,'receipt_mismatch'));
+test('missing expected',async()=>assert.equal((await checkReceipt('',async()=>response(valid))).state,'recorded_without_expected'));
+test('invalid payload',async()=>assert.equal((await checkReceipt(commit,async()=>response({...valid,receipt:'secret'}))).state,'unverified'));
+test('oversized payload',async()=>assert.equal((await checkReceipt(commit,async()=>response({...valid,extra:'x'.repeat(2000)}))).state,'unverified'));
+test('network error',async()=>assert.equal((await checkReceipt(commit,async()=>{throw Error('secret')})).state,'unverified'));
+test('redirect and HTML rejected',async()=>{for(const r of [new Response(null,{status:302}),new Response('<html>')])assert.equal((await checkReceipt(commit,async()=>r)).state,'unverified')});
