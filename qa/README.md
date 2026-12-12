@@ -25,3 +25,6 @@ A revisão 4ba09c2a8a3524176b3de3681995c16432bebfdb inclui a configuração priv
 Para verificar um pacote já construído, execute `python3 qa/package_check.py caminho/do/goburn-ftp.zip`. A referência é independente do manifesto dentro do ZIP. Ao mudar o frontend, revise a lista e as diferenças de conteúdo antes de atualizar a referência no Core. Uma divergência interrompe o teste. O ZIP contém diretórios privados e scripts administrativos e nunca deve ser extraído integralmente na raiz pública.
 
 Execute `bash qa/package.sh` na raiz do clone com o commit de frontend disponível para montar e verificar o pacote sem PHP, MySQL ou acesso à rede. Os sete testes incluem um pacote válido e seis alterações deliberadas. O ZIP temporário é descartado ao final.
+
+## Rodada MAXIMUM 05
+Referência atual e4fe3a66bf0f7ec4efbc643da1169ad2520b0fc9. PHP 8.4.24 local: 9 verificações do configurador e 9 da paginação aprovadas, com mail e curl_exec desabilitados. Os quatro blobs PHP usados foram conferidos pelo SHA Git. O runner agora inclui a regressão de paginação. A referência do ZIP foi atualizada apenas para o arquivo meta_archive.php, pelo SHA-256 do conteúdo testado. O pacote integral ainda não foi reconstruído e validado nesta rodada. MySQL e extensão cURL não disponíveis nesta sessão.

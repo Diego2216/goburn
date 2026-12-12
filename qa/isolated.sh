@@ -2,7 +2,7 @@
 # Run from the Core repository in a disposable Linux environment without external networking.
 set -euo pipefail
 umask 077
-revision=4ba09c2a8a3524176b3de3681995c16432bebfdb
+revision=e4fe3a66bf0f7ec4efbc643da1169ad2520b0fc9
 qa=$(cd "$(dirname "$0")" && pwd)
 missing=0
 for tool in python3 git tar php mysqld mysql curl; do
@@ -38,6 +38,7 @@ find app public deploy tests -name '*.php' -print0 | xargs -0 -n1 php -l >/dev/n
 php deploy/self-test.php
 php tests/deploy_receipt.php
 php -d disable_functions=mail,curl_exec tests/meta_setup.php
+php -d disable_functions=mail,curl_exec tests/meta_pagination.php
 python3 deploy/build_ftp.py
 python3 "$qa/package_check.py" dist/goburn-ftp.zip
 python3 "$qa/test_package.py" dist/goburn-ftp.zip
