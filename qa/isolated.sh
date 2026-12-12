@@ -37,7 +37,10 @@ mysqld --no-defaults --version
 find app public deploy tests -name '*.php' -print0 | xargs -0 -n1 php -l >/dev/null
 php deploy/self-test.php
 php tests/deploy_receipt.php
-php tests/meta_setup.php
+php -d disable_functions=mail,curl_exec tests/meta_setup.php
+python3 deploy/build_ftp.py
+python3 "$qa/package_check.py" dist/goburn-ftp.zip
+python3 "$qa/test_package.py" dist/goburn-ftp.zip
 socket="$tmp/mysql.sock"
 opts=(--no-defaults --datadir="$tmp/data" --socket="$socket" --skip-networking --mysqlx=OFF --pid-file="$tmp/db.pid")
 mysqld "${opts[@]}" --initialize-insecure

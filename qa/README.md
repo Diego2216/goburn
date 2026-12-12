@@ -17,3 +17,11 @@ O runner inclui os três modelos de configuração versionados no git archive (n
 
 ## Meta
 O runner inclui tests/meta_setup.php, sem chamadas externas, com configuração temporária e respostas simuladas. A suíte ainda aguarda execução; não confirma acesso à API real.
+
+## Pacote com integração Meta
+
+A revisão 4ba09c2a8a3524176b3de3681995c16432bebfdb inclui a configuração privada da Meta. O executor usa o teste com transporte simulado, monta o pacote em diretório temporário e compara cada arquivo com a referência revisada em qa/package.sha256. Esse arquivo registra apenas os conteúdos previstos, sem dados de configuração privada. O teste não requer conta ou token. A construção local não publica nada.
+
+Para verificar um pacote já construído, execute `python3 qa/package_check.py caminho/do/goburn-ftp.zip`. A referência é independente do manifesto dentro do ZIP. Ao mudar o frontend, revise a lista e as diferenças de conteúdo antes de atualizar a referência no Core. Uma divergência interrompe o teste. O ZIP contém diretórios privados e scripts administrativos e nunca deve ser extraído integralmente na raiz pública.
+
+Execute `bash qa/package.sh` na raiz do clone com o commit de frontend disponível para montar e verificar o pacote sem PHP, MySQL ou acesso à rede. Os sete testes incluem um pacote válido e seis alterações deliberadas. O ZIP temporário é descartado ao final.
