@@ -2,10 +2,10 @@
 # Run from the Core repository in a disposable Linux environment without external networking.
 set -euo pipefail
 umask 077
-revision=91cfd2ad3b2f5060c43b4200c105ed4b0e9d5114
+revision=347d18f7c20529b026d594199faf2ced0af37859
 qa=$(cd "$(dirname "$0")" && pwd)
 missing=0
-for tool in python3 git tar php mysqld mysql; do
+for tool in python3 git tar php mysqld mysql curl; do
   command -v "$tool" >/dev/null || { echo "Missing $tool" >&2; missing=1; }
 done
 (( missing == 0 )) || exit 2
@@ -26,7 +26,7 @@ cleanup() {
 trap cleanup EXIT
 trap 'exit 130' INT TERM
 mkdir "$tmp/src" "$tmp/data"
-git archive "$revision" app public deploy tests database | tar -x -C "$tmp/src"
+git archive "$revision" app public deploy tests database config/database.example.php config/service.example.php config/meta.example.php | tar -x -C "$tmp/src"
 cd "$tmp/src"
 export HOME="$tmp"
 unset MYSQL_PWD MYSQL_HOST MYSQL_TCP_PORT MYSQL_UNIX_PORT MYSQL_TEST_LOGIN_FILE
@@ -68,4 +68,5 @@ php deploy/schema-check.php "$PWD" | tee "$tmp/report"
 for test in access member_credentials ui_dates intelligence creatives import_observations; do
   php -d disable_functions=mail "tests/$test.php"
 done
+bash tests/http.sh
 echo 'Isolated suite passed'
