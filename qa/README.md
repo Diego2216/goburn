@@ -1,0 +1,13 @@
+# Homologação GoBurn | 12/12/2026
+
+Na raiz do Core, use `node --test core/*.test.mjs` com Node 22 ou posterior. Resultado local em Node 24.24.0 de 17 testes aprovados, incluindo quatro cenários do comando abaixo com HTTP simulado.
+
+Para uma consulta pública única, use `EXPECTED_DEPLOY_COMMIT=f560175f5f54356f30c0ad41a821585152aa1063 node core/verify.mjs`. Atualize o valor quando mudar a referência de ftp-homologacao-auditoria. Saída 0 indica as duas respostas HEAD 2xx e o recibo correspondente, 1 indica revisão e 2 indica configuração inválida. O executor local retornou 1 por tempo esgotado. Sem agendamento, publicação ou teste de autenticação.
+
+## Ambiente descartável
+
+O nome goburn_test substitui goburn_homologacao do roteiro original neste executor porque tests/member_credentials.php exige o primeiro. O servidor usa socket privado e TCP desativado. A conta administrativa temporária inicializa apenas a base descartável. A aplicação usa uma conta restrita a essa base.
+
+Prepare um clone com o objeto de frontend 91cfd2ad3b2f5060c43b4200c105ed4b0e9d5114 disponível localmente, sem configurações reais. Em Linux descartável sem interfaces externas, como usuário comum, com Bash, Python 3.9+, Git, tar, PHP 8.3+, PDO MySQL e MySQL 8 cliente e servidor, execute `bash qa/isolated.sh`. Não execute na hospedagem. O script extrai o código fixado em diretório temporário, executa lint e testes, inicia a instância privada, aplica sete migrações e exige 16 confirmações do verificador PHP antes das suítes funcionais. A saída encerra a instância e remove o diretório temporário.
+
+Sem PHP ou MySQL, use `python3 qa/schema.py /caminho/do/frontend` para comparar apenas declarações SQL e o contrato PHP. A análise é específica para estas migrações. Não valida tipos, execução SQL ou comportamento do banco. Resultado estático de 8 tabelas, 45 colunas exigidas e 8 chaves primárias. Três alterações de controle foram rejeitadas (coluna ausente, chave reordenada e declaração incompatível). A sintaxe Bash foi validada. A execução integrada parou por ausência de php, mysql e mysqld. Não há aceite de banco ou de login.
