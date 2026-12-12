@@ -17,7 +17,7 @@ Ativado em 12/12/2026. Diretriz de execução, não um modo de plataforma nem pr
 | CORE-03 | P0 | Bloqueado por quota Render | Serviço Free legítimo, sem apagar outros projetos nem cobrança; verificar status live |
 | QA-01 | P0 | Executor isolado preparado | MySQL 8 descartável, sete migrações, 16 verificações e suítes funcionais aprovadas |
 | QA-02 | P0 | Pendente | Homologação PHP/MySQL em ambiente separado sem credenciais reais |
-| QA-03 | P0 | Suíte atualizada no frontend 347d18f; execução pendente | Revisar tests/http.sh para autenticação por senha e HTTPS isolado; sem chamadas SMTP reais |
+| QA-03 | P0 | Suíte com gestão Meta em d0f1a43, HTTP pendente | Validar sessão, perfis e gestão Meta no ambiente descartável, sem SMTP ou consultas externas |
 | DOC-01 | P1 | Atualizado no frontend a278db7; revisão documental concluída | Atualizar documentação de instalação e autenticação conforme código, sem dados sensíveis |
 | META-01 | P0 | Configurador e paginação: 18 verificações locais aprovadas no frontend e4fe3a6; publicação e API real pendentes | Configuração privada e teste oficial autorizado com credenciais reais |
 | DATA-01 | P0 | Prévia de referências implementada; persistência e curadoria pendentes | Dados reais autorizados, rastreáveis, sem inferir vendas |

@@ -2,10 +2,10 @@
 # Run from the Core repository in a disposable Linux environment without external networking.
 set -euo pipefail
 umask 077
-revision=e4fe3a66bf0f7ec4efbc643da1169ad2520b0fc9
+revision=d0f1a4317c71bbd8ef72a9fe4cdd313914e6b276
 qa=$(cd "$(dirname "$0")" && pwd)
 missing=0
-for tool in python3 git tar php mysqld mysql curl; do
+for tool in python3 git tar php mysqld mysql curl cmp; do
   command -v "$tool" >/dev/null || { echo "Missing $tool" >&2; missing=1; }
 done
 (( missing == 0 )) || exit 2
