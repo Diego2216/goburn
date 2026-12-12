@@ -12,6 +12,9 @@
 - [ ] Migrações controladas, backups e restauração testada com autorização para produção.
 - [ ] Ciclos de desenvolvimento e alertas com checkpoints.
 
-Restrições: plano Free; sem banco novo, cartão, serviços pagos, keep-alive artificial, acesso remoto arbitrário, segredo, PII, dados de clientes, pagamento, DNS ou mudanças na produção. O Core verifica apenas HTTP público, não comprova versão nem integridade do banco. Render pode dormir e compartilha franquias com outros serviços. Não persistir dados no disco efêmero. Nenhuma tarefa em background contínuo é habilitada por este código. 
+Restrições: plano Free; sem banco novo, cartão, serviços pagos, keep-alive artificial, acesso remoto arbitrário, segredo, PII, dados de clientes, pagamento, DNS ou mudanças na produção. O Core verifica HTTP público e compara recibo opaco com EXPECTED_DEPLOY_COMMIT (opcional, SHA de 40 caracteres); não comprova integridade do código nem do banco. Render pode dormir e compartilha franquias com outros serviços. Não persistir dados no disco efêmero. Nenhuma tarefa em background contínuo é habilitada por este código. 
 
-Build: node --test core/server.test.mjs. Start: node core/server.mjs. Rotas GET /, /healthz, /api/status. O endpoint de status é público e só expõe resultados de HTTP públicos; futuras informações internas requerem autenticação. Não adicionar parâmetros de URL arbitrários.
+Build: node --test core/*.test.mjs. Start: node core/server.mjs. Rotas GET /, /healthz, /api/status. O endpoint de status é público e só expõe resultados de HTTP públicos; futuras informações internas requerem autenticação. Não adicionar parâmetros de URL arbitrários.
+
+## Checkpoint 03 — 11/12/2026
+Integração do validador ao monitor sob demanda, cache compartilhado, estado review quando recibo não corresponde ou não está verificado. Nenhum hash esperado ou recibo bruto na resposta pública. Suíte unificada preparada; execução local ainda não comprovada neste checkpoint. Render e produção não alterados. Próximo: executar regressão completa e confirmar recibo externo; preparar homologação isolada. A consulta HTTP desta rodada falhou na resolução DNS local.
