@@ -2,7 +2,7 @@
 # Run from the Core repository in a disposable Linux environment without external networking.
 set -euo pipefail
 umask 077
-revision=347d18f7c20529b026d594199faf2ced0af37859
+revision=4ba09c2a8a3524176b3de3681995c16432bebfdb
 qa=$(cd "$(dirname "$0")" && pwd)
 missing=0
 for tool in python3 git tar php mysqld mysql curl; do
@@ -37,6 +37,7 @@ mysqld --no-defaults --version
 find app public deploy tests -name '*.php' -print0 | xargs -0 -n1 php -l >/dev/null
 php deploy/self-test.php
 php tests/deploy_receipt.php
+php tests/meta_setup.php
 socket="$tmp/mysql.sock"
 opts=(--no-defaults --datadir="$tmp/data" --socket="$socket" --skip-networking --mysqlx=OFF --pid-file="$tmp/db.pid")
 mysqld "${opts[@]}" --initialize-insecure

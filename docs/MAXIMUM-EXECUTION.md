@@ -19,11 +19,11 @@ Ativado em 12/12/2026. Diretriz de execução, não um modo de plataforma nem pr
 | QA-02 | P0 | Pendente | Homologação PHP/MySQL em ambiente separado sem credenciais reais |
 | QA-03 | P0 | Suíte atualizada no frontend 347d18f; execução pendente | Revisar tests/http.sh para autenticação por senha e HTTPS isolado; sem chamadas SMTP reais |
 | DOC-01 | P1 | Atualizado no frontend a278db7; revisão documental concluída | Atualizar documentação de instalação e autenticação conforme código, sem dados sensíveis |
-| META-01 | P0 | Conector implementado; integração pendente | Configuração privada e teste oficial autorizado com credenciais reais |
+| META-01 | P0 | Configurador e diagnóstico implementados no frontend 4ba09c2; testes e publicação pendentes | Configuração privada e teste oficial autorizado com credenciais reais |
 | DATA-01 | P0 | Prévia de referências implementada; persistência e curadoria pendentes | Dados reais autorizados, rastreáveis, sem inferir vendas |
 | BILL-01 | P0 | Pendente de ação administrativa | Renovar chave, vincular UUID, homologar pagamento, acesso e cancelamento |
 | CF-01 | P2 | Roteiro preparado | Cloudflare autorizado e gratuito, sem alterar DNS sem aprovação |
 | LAUNCH-01 | P0 | Bloqueado por META/DATA/BILL/QA | Aceite comercial, documentos legais e suporte; não habilitar vendas automaticamente |
 
 ## Limites
-ZERO COST: nenhum plano pago, quota contornada, keep-alive artificial, GitHub Actions desnecessário, exclusão de serviço existente, terminal remoto público, mudança DNS, credencial no Git ou alteração de cobrança. Não executar migrações na produção sem aprovação. Não substituir coleta autorizada por scraping. O próximo lote deve trabalhar na regressão local disponível e em META-01; META-01 e DATA-01 podem avançar em branch de engenharia sem credenciais e sem ligar vendas. Manter as branches de produção intactas até testes e aceite adequados.
+ZERO COST: nenhum plano pago, quota contornada, keep-alive artificial, GitHub Actions desnecessário, exclusão de serviço existente, terminal remoto público, mudança DNS, credencial no Git ou alteração de cobrança. Não executar migrações na produção sem aprovação. Não substituir coleta autorizada por scraping. O próximo lote deve executar a regressão local disponível e revisar META-01 antes de publicar; META-01 e DATA-01 podem avançar em branch de engenharia sem credenciais e sem ligar vendas. Manter as branches de produção intactas até testes e aceite adequados.
