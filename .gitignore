@@ -7,3 +7,7 @@ public/_location.php
 /dist/
 
 config/smtp.php
+
+config/meta.php
+config/.meta-config.lock
+config/meta-stage-*
