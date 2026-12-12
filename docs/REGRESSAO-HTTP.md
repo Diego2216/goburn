@@ -1,0 +1,5 @@
+# Regressão HTTP — ambiente descartável
+
+A suíte tests/http.sh substitui o teste legado de OTP por login por senha, troca obrigatória da senha temporária, CSRF, acesso administrativo, visibilidade editorial, filtros, favoritos, logout e revogação. O fixture e o router são exclusivos do teste, não são incluídos no pacote FTP. Exige Linux sem interfaces externas, usuário não root, cópia /tmp/goburn.*/src, banco goburn_test em socket privado, conta fixture, configurações de teste e ausência de SMTP real. Não executar em produção. O servidor PHP local adapta a variável HTTPS para testar regras da aplicação; não valida TLS real. Curl limitado ao servidor local, sem redirecionamentos. Não solicita códigos nem dispara mensagens.
+
+Execução pelo runner qa/isolated.sh atualizado na branch engineering/goburn-core, após migrações e testes PHP. A árvore descartável inteira é removida pelo runner. Ainda não homologado com MySQL; não considerar critérios aprovados até executar. HTTPS real, entrega de recuperação por SMTP e integração Lastlink exigem homologação separada.
