@@ -21,3 +21,6 @@ Integração do validador ao monitor sob demanda, cache compartilhado, estado re
 
 ## Checkpoint 04
 Regressão local completa: 13/13, blobs conferidos. Consulte docs/checkpoints/2026-12-11-04.md e docs/HOMOLOGACAO-CORE.md. Integração do recibo implementada e testada com fixtures; publicação real continua não verificada.
+
+## Checkpoint 05
+Roteiros preparados: docs/HOMOLOGACAO-PHP-MYSQL.md e docs/CLOUDFLARE-ZERO-COST.md. Execução e provisionamento pendentes. Consulte docs/checkpoints/2026-12-11-05.md.

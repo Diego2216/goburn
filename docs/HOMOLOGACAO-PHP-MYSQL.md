@@ -1,0 +1,11 @@
+# Homologação PHP/MySQL descartável — roteiro de aceite
+
+Não executar na Locaweb. Usar máquina descartável sem credenciais reais, sem acesso à rede externa, sem volumes de produção. PHP compatível com produção e PDO MySQL; MySQL local dedicado, sem reutilizar instância existente. Não instalar serviços pagos. Se o ambiente não possuir MySQL/PDO, registrar bloqueio, não substituir por SQLite.
+
+1. Obter checkout limpo de feature/auditoria-frontend no commit 91cfd2ad3b2f5060c43b4200c105ed4b0e9d5114. Conferir SHA e executar lint dos arquivos PHP de app, public, deploy e tests. Executar php deploy/self-test.php e php tests/deploy_receipt.php sem credenciais reais. Não executar scripts de configuração SMTP ou Lastlink.
+2. Criar instância local descartável e banco vazio exclusivo goburn_homologacao. Conta exclusiva com privilégios apenas nesse banco. Confirmar host loopback e SELECT DATABASE() antes de aplicar SQL. Nunca usar arquivo de configuração da Locaweb. Aplicar em ordem 001_initial, 002_access, 003_analysis_page, 004_intelligence, 005_creatives, 006_observation_sources, 007_member_credentials. Não repetir migrações sobre banco existente.
+3. Criar diretório privado temporário com config/database.php apontando somente ao banco descartável, fora da raiz web. Rodar php deploy/schema-check.php <diretório privado>. Exigir oito tabelas e oito chaves primárias aprovadas.
+4. Fixtures exclusivamente sintéticas: anunciante page_id 123, análise pública e uma restrita, observação BR de teste, assinante editor@example.invalid, favorito e credencial gerada localmente. Validar visibilidade, acesso ativo/inativo, duplicidade de observação, restrições de chave estrangeira, autenticação e bloqueio de acesso. Não enviar e-mail, chamar Meta ou Lastlink, nem usar dados reais.
+5. Registrar versão PHP/MySQL, commit, comandos, contagens, falhas sanitizadas e evidências. Separar lint, testes sem banco, schema e testes funcionais. Descartar apenas a instância temporária criada para este teste, nunca recursos existentes.
+
+Aceite: lint sem erros, testes sem banco aprovados, 16 verificações de schema aprovadas e fixtures funcionais verificadas. Nenhum resultado de produção inferido. Roteiro preparado, execução MySQL ainda pendente.
