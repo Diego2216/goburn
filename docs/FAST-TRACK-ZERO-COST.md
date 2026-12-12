@@ -18,3 +18,6 @@ Build: node --test core/*.test.mjs. Start: node core/server.mjs. Rotas GET /, /h
 
 ## Checkpoint 03 — 11/12/2026
 Integração do validador ao monitor sob demanda, cache compartilhado, estado review quando recibo não corresponde ou não está verificado. Nenhum hash esperado ou recibo bruto na resposta pública. Suíte unificada preparada; execução local ainda não comprovada neste checkpoint. Render e produção não alterados. Próximo: executar regressão completa e confirmar recibo externo; preparar homologação isolada. A consulta HTTP desta rodada falhou na resolução DNS local.
+
+## Checkpoint 04
+Regressão local completa: 13/13, blobs conferidos. Consulte docs/checkpoints/2026-12-11-04.md e docs/HOMOLOGACAO-CORE.md. Integração do recibo implementada e testada com fixtures; publicação real continua não verificada.
