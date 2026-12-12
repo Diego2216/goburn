@@ -41,29 +41,34 @@ function metaArchivePage(array $cfg,string $country,string $pageId,string $after
         curl_setopt_array($ch,[CURLOPT_HTTPHEADER=>['Authorization: Bearer '.$cfg['token'],'Accept: application/json'],CURLOPT_FOLLOWLOCATION=>false,CURLOPT_CONNECTTIMEOUT=>5,CURLOPT_TIMEOUT=>20,CURLOPT_SSL_VERIFYPEER=>true,CURLOPT_SSL_VERIFYHOST=>2,CURLOPT_PROTOCOLS=>CURLPROTO_HTTPS,CURLOPT_WRITEFUNCTION=>static function($ch,string $chunk)use(&$body):int{if(strlen($body)+strlen($chunk)>2097152)return 0;$body.=$chunk;return strlen($chunk);}]);
         $ok=curl_exec($ch);$http=(int)curl_getinfo($ch,CURLINFO_RESPONSE_CODE);
         if($ok===false)throw new RuntimeException('falha_transporte');
-        $json=json_decode($body,true,32);
-        if(!is_array($json))throw new RuntimeException('resposta_invalida');
-        if($http!==200||isset($json['error']))throw new RuntimeException(metaArchiveError($http,(int)($json['error']['code']??0)));
-        if(!is_array($json['data']??null)||!array_is_list($json['data']))throw new RuntimeException('resposta_invalida');
-        $ids=[];
-        foreach($json['data'] as $row){
-            if(!is_array($row)||!is_string($row['id']??null)||!preg_match('/^[0-9]{1,64}$/D',$row['id'])||($row['page_id']??null)!==$pageId)throw new RuntimeException('resposta_invalida');
-            $ids[]=$row['id'];
-        }
-        $next='';
-        if($ids!==[]&&isset($json['paging']['next'])){
-            $next=$json['paging']['cursors']['after']??null;
-            if(!is_string($next)||$next===''||$next===$after||strlen($next)>4096||preg_match('/[\x00-\x1f\x7f]/',$next))throw new RuntimeException('paginacao_invalida');
-        }
-        return ['ids'=>$ids,'after'=>$next];
+        return metaArchiveDecode($body,$http,$pageId,$after);
     } finally {curl_close($ch);}
 }
+/** Parse provider response without network access; retain only IDs and continuation. */
+function metaArchiveDecode(string $body,int $http,string $pageId,string $after=''): array {
+    $json=json_decode($body,true,32);
+    if($http!==200)throw new RuntimeException(metaArchiveError($http,is_array($json)?(int)($json['error']['code']??0):0));
+    if(!is_array($json))throw new RuntimeException('resposta_invalida');
+    if(isset($json['error']))throw new RuntimeException(metaArchiveError($http,(int)($json['error']['code']??0)));
+    if(!is_array($json['data']??null)||!array_is_list($json['data']))throw new RuntimeException('resposta_invalida');
+    $ids=[];
+    foreach($json['data'] as $row){
+        if(!is_array($row)||!is_string($row['id']??null)||!preg_match('/^[0-9]{1,64}$/D',$row['id'])||($row['page_id']??null)!==$pageId)throw new RuntimeException('resposta_invalida');
+        $ids[]=$row['id'];
+    }
+    $next='';
+    if(isset($json['paging']['next'])){
+        $next=$json['paging']['cursors']['after']??null;
+        if(!is_string($next)||$next===''||$next===$after||strlen($next)>4096||preg_match('/[\x00-\x1f\x7f]/',$next))throw new RuntimeException('paginacao_invalida');
+    }
+    return ['ids'=>$ids,'after'=>$next];
+}
 /** Bounded read-only query. A partial count must never be recorded as a complete observation. */
-function metaArchiveCount(array $cfg,string $country,string $pageId,int $maxPages=5): array {
+function metaArchiveCount(array $cfg,string $country,string $pageId,int $maxPages=5,?callable $request=null): array {
     if($maxPages<1||$maxPages>10)throw new InvalidArgumentException('Limite de paginas invalido.');
     $ids=[];$after='';$seen=[];
     for($i=0;$i<$maxPages;$i++){
-        $page=metaArchivePage($cfg,$country,$pageId,$after);
+        $page=($request??'metaArchivePage')($cfg,$country,$pageId,$after);
         foreach($page['ids'] as $id)$ids['ad:'.$id]=true;
         $after=$page['after'];
         if($after==='')return ['count'=>count($ids),'complete'=>true,'pages'=>$i+1];
