@@ -36,6 +36,7 @@ absent(){ if grep -Fq "$1" "$page"; then echo "Unexpected content: $1" >&2; exit
 get ''
 present 'Inscrições em preparação'
 status 303 painel.php; location 'login.php'
+status 303 meta-integracao.php; location 'login\.php\?mode=admin'
 get login.php
 grep -Ei '^Set-Cookie: GOBURNSESSID=.*secure.*HttpOnly' "$headers" >/dev/null
 post 403 login.php -H 'X-Fixture-Insecure: 1' -d action=login
@@ -45,6 +46,41 @@ get login.php
 post 303 login.php -d action=login -d email=editor@example.invalid -d password=fixture-admin-2026
 location 'gestao.php'
 get gestao.php
+# Only synthetic data in the disposable config directory. Never call the provider.
+meta=meta-integracao.php
+token="fixture-$GOBURN_HTTP_NONCE"
+[[ ! -e config/meta.php && ! -L config/meta.php ]]
+cp config/service.php "$scratch/service.before"
+get integracoes.php
+present 'href="meta-integracao.php"'
+get "$meta"
+present 'Configuração pendente.'
+grep -Eqi '^Cache-Control: .*no-store' "$headers"
+post 403 "$meta" -H 'X-Fixture-Insecure: 1' -d action=save -d "token=$token" -d version=v99.0
+status 403 "$meta" -d csrf=invalid -d action=save -d "token=$token" -d version=v99.0
+[[ ! -e config/meta.php ]]
+get "$meta"
+post 303 "$meta" -d action=save -d "token=$token" -d version=v99.0
+location 'meta-integracao\.php\?saved=1'
+[[ -f config/meta.php && ! -L config/meta.php ]]
+php -r 'exit((fileperms("config/meta.php") & 0777) === 0600 ? 0 : 1);'
+grep -Fq "$token" config/meta.php
+cp config/meta.php "$scratch/meta.saved"
+get "$meta?saved=1"
+present 'Configuração presente'
+absent "$token"
+post 200 "$meta" -d action=save -d "token=$token" -d version=invalid
+present 'Confira o token'
+absent "$token"
+post 200 "$meta" -d action=test -d country=PT -d page_id=123
+present 'Confirme que a consulta oficial está autorizada.'
+for market in BR US; do
+  post 200 "$meta" -d action=test -d authorized=1 -d "country=$market" -d page_id=123
+  present 'Mercado sem cobertura comercial oficial.'
+  absent "$token"
+done
+cmp config/meta.php "$scratch/meta.saved"
+cmp config/service.php "$scratch/service.before"
 get admin.php
 post 303 admin.php -d action=publish -d visibility=subscriber -d title=CURADORIA_EXCLUSIVA -d editorial_text=EXCLUSIVA_HTTP_TESTE -d source_url=https://example.invalid -d niche=educacao -d language_code=pt -d funnel_type=quiz -d offer_market=BR -d product_type=digital
 id=$(sed -n 's/^Location: admin.php?id=\([0-9]*\)&saved=1.*/\1/Ip' "$headers")
@@ -80,6 +116,13 @@ get 'painel.php?view=favorites'; present 'EXCLUSIVA_HTTP_TESTE'
 post 303 'painel.php?view=favorites' -d action=remove -d "id=$id"
 get 'painel.php?view=favorites'; absent 'EXCLUSIVA_HTTP_TESTE'
 status 403 gestao.php
+status 403 integracoes.php
+status 403 "$meta"
+absent "$token"
+get painel.php
+post 403 "$meta" -d action=save -d version=v98.0 -d "token=other-$token"
+cmp config/meta.php "$scratch/meta.saved"
+cmp config/service.php "$scratch/service.before"
 get painel.php
 post 303 login.php -d action=logout
 status 303 painel.php; location 'login.php'
