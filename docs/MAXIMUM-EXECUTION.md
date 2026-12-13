@@ -13,8 +13,8 @@ Ativado em 12/12/2026. Diretriz de execução, não um modo de plataforma nem pr
 | ID | Prioridade | Estado | Aceite |
 |---|---|---|---|
 | CORE-01 | P0 | Implementado e testado localmente | Core 0.2.0, 17 testes registrados em qa/README.md |
-| CORE-02 | P0 | Recibo observado em checkpoint 06; revalidação pendente | GET público e comparação com SHA atual, sem confundir marcador com integridade |
-| CORE-03 | P0 | Bloqueado por quota Render | Serviço Free legítimo, sem apagar outros projetos nem cobrança; verificar status live |
+| CORE-02 | P1 | Recibo observado em checkpoint 06; revalidação pendente | GET público e comparação com SHA atual, sem confundir marcador com integridade |
+| CORE-03 | P2 | Bloqueado por quota Render | Serviço Free legítimo, sem apagar outros projetos nem cobrança; verificar status live |
 | QA-01 | P0 | Executor isolado preparado | MySQL 8 descartável, sete migrações, 16 verificações e suítes funcionais aprovadas |
 | QA-02 | P0 | Pendente | Homologação PHP/MySQL em ambiente separado sem credenciais reais |
 | QA-03 | P0 | Suíte com gestão Meta em d0f1a43, HTTP pendente | Validar sessão, perfis e gestão Meta no ambiente descartável, sem SMTP ou consultas externas |
@@ -27,3 +27,6 @@ Ativado em 12/12/2026. Diretriz de execução, não um modo de plataforma nem pr
 
 ## Limites
 ZERO COST: nenhum plano pago, quota contornada, keep-alive artificial, GitHub Actions desnecessário, exclusão de serviço existente, terminal remoto público, mudança DNS, credencial no Git ou alteração de cobrança. Não executar migrações na produção sem aprovação. Não substituir coleta autorizada por scraping. O próximo lote deve executar a regressão local disponível e revisar META-01 antes de publicar; META-01 e DATA-01 podem avançar em branch de engenharia sem credenciais e sem ligar vendas. Manter as branches de produção intactas até testes e aceite adequados.
+
+## CRITICAL FIRST — 12/12/2026
+Prioridade comercial: dados reais autorizados e curadoria revisada; segurança e homologação PHP/MySQL; Lastlink e aceitação comercial. Infraestrutura complementar (Render/Cloudflare) não bloqueia curadoria. Não liberar vendas. A revisão de frontend 32e800662bf18e0fc731f70b5a926ca13dd03348 implementa persistência de referências como rascunhos; conferir o checkpoint mais recente e homologar banco antes de uso. Não interpretar rascunhos como anúncios analisados nem fontes autorizadas.
