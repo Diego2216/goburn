@@ -30,3 +30,6 @@ ZERO COST: nenhum plano pago, quota contornada, keep-alive artificial, GitHub Ac
 
 ## CRITICAL FIRST — 12/12/2026
 Prioridade comercial: dados reais autorizados e curadoria revisada; segurança e homologação PHP/MySQL; Lastlink e aceitação comercial. Infraestrutura complementar (Render/Cloudflare) não bloqueia curadoria. Não liberar vendas. A revisão de frontend 32e800662bf18e0fc731f70b5a926ca13dd03348 implementa persistência de referências como rascunhos; conferir o checkpoint mais recente e homologar banco antes de uso. Não interpretar rascunhos como anúncios analisados nem fontes autorizadas.
+
+## Prioridade do operador — homologação antes do conteúdo
+Suspender criação e homologação editorial de conteúdo. Homologar exclusivamente funcionalidades existentes e dados fictícios isolados para testes. QA-01/02/03 são as prioridades imediatas, seguidas da segurança e integrações; DATA-01 fica limitado a testar a mecânica da importação, não alimentar catálogo real. Consulte docs/checkpoints/2026-12-12-homologacao-operador.md. Nenhum lançamento até aceite completo.
