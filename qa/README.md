@@ -28,3 +28,11 @@ Execute `bash qa/package.sh` na raiz do clone com o commit de frontend disponív
 
 ## Rodada MAXIMUM 05
 Referência atual 32e800662bf18e0fc731f70b5a926ca13dd03348. PHP 8.4.24 local: 9 verificações do configurador e 9 da paginação aprovadas, com mail e curl_exec desabilitados. Os quatro blobs PHP usados foram conferidos pelo SHA Git. O runner agora inclui a regressão de paginação. A referência do ZIP foi atualizada apenas para o arquivo meta_archive.php, pelo SHA-256 do conteúdo testado. O pacote integral ainda não foi reconstruído e validado nesta rodada. MySQL e extensão cURL não disponíveis nesta sessão.
+
+## Homologação em contêiner descartável
+
+Em um clone Linux com o objeto de frontend indicado por qa/isolated.sh disponível, execute `bash qa/container.sh --prepare-only` para conferir o arquivo Git, as entradas da suíte, o contrato de banco e o pacote. Requer Git, Bash, tar e Python 3.9+. A preparação não executa PHP.
+
+Para o teste integrado em host Linux com Docker local, rode `bash qa/container.sh`. A imagem é construída a partir do Dockerfile por entrada padrão, sem enviar o repositório na construção. Essa etapa requer acesso à imagem Ubuntu e aos pacotes oficiais. A execução subsequente usa somente loopback, sem privilégios adicionais, com os arquivos de teste montados em leitura e MySQL temporário em memória. O contêiner é removido ao sair. A imagem de dependências pode permanecer em cache. Nenhum disparo automático de CI.
+
+O código 2 na ausência de Docker ou dependências indica bloqueio. Só a conclusão de todas as etapas com código zero e a mensagem final de sucesso constitui aceite local. O teste não comprova TLS externo, acesso real à Meta ou entrega de e-mails.

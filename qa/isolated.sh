@@ -13,7 +13,11 @@ done
   echo 'Requires non-root, disposable Linux with loopback only' >&2; exit 2;
 }
 php -r 'exit(extension_loaded("pdo_mysql") && PHP_VERSION_ID >= 80300 ? 0 : 2);'
-git cat-file -e "$revision^{commit}"
+case ${1:-} in
+  --snapshot) [[ $(git get-tar-commit-id < /frontend.tar) == "$revision" ]] ;;
+  '') git cat-file -e "$revision^{commit}" ;;
+  *) exit 2 ;;
+esac
 tmp=$(mktemp -d /tmp/goburn.XXXXXXXX)
 pid=''
 cleanup() {
@@ -26,7 +30,11 @@ cleanup() {
 trap cleanup EXIT
 trap 'exit 130' INT TERM
 mkdir "$tmp/src" "$tmp/data"
-git archive "$revision" app public deploy tests database config/database.example.php config/service.example.php config/meta.example.php | tar -x -C "$tmp/src"
+if [[ ${1:-} == --snapshot ]]; then
+  tar -xf /frontend.tar -C "$tmp/src"
+else
+  git archive "$revision" app public deploy tests database config/database.example.php config/service.example.php config/meta.example.php | tar -x -C "$tmp/src"
+fi
 cd "$tmp/src"
 export HOME="$tmp"
 unset MYSQL_PWD MYSQL_HOST MYSQL_TCP_PORT MYSQL_UNIX_PORT MYSQL_TEST_LOGIN_FILE
@@ -43,7 +51,7 @@ python3 deploy/build_ftp.py
 python3 "$qa/package_check.py" dist/goburn-ftp.zip
 python3 "$qa/test_package.py" dist/goburn-ftp.zip
 socket="$tmp/mysql.sock"
-opts=(--no-defaults --datadir="$tmp/data" --socket="$socket" --skip-networking --mysqlx=OFF --pid-file="$tmp/db.pid")
+opts=(--no-defaults --datadir="$tmp/data" --socket="$socket" --skip-networking --mysqlx=OFF --secure-file-priv=NULL --innodb-buffer-pool-size=64M --pid-file="$tmp/db.pid")
 mysqld "${opts[@]}" --initialize-insecure
 mysqld "${opts[@]}" &
 pid=$!
