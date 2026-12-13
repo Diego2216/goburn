@@ -33,3 +33,6 @@ Prioridade comercial: dados reais autorizados e curadoria revisada; segurança e
 
 ## Prioridade do operador — homologação antes do conteúdo
 Suspender criação e homologação editorial de conteúdo. Homologar exclusivamente funcionalidades existentes e dados fictícios isolados para testes. QA-01/02/03 são as prioridades imediatas, seguidas da segurança e integrações; DATA-01 fica limitado a testar a mecânica da importação, não alimentar catálogo real. Consulte docs/checkpoints/2026-12-12-homologacao-operador.md. Nenhum lançamento até aceite completo.
+
+## QA FIRST — regressão Lastlink
+Correção de datas fora do formato de 28 caracteres UTC, preservando precisão de sete casas. Frontend e3af46d4941adcfd9b46503fb6967d0304761611: 16 verificações offline e cinco do recibo aprovadas nesta sessão. Não significa aceite de pagamentos ou transações SQL. Runner e hash de referência FTP atualizados; ZIP integral precisa ser reconstruído. Produção não alterada; conteúdo continua suspenso.
