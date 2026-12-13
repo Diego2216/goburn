@@ -1,38 +1,31 @@
-name: Validar GoBurn
-on: [workflow_dispatch]
+name: GoBurn isolated acceptance
+on:
+  push:
+    branches: ['qa/isolated-910d9cf-12bf994']
 permissions:
   contents: read
 jobs:
-  php-mysql:
+  acceptance:
+    if: github.repository == 'Diego2216/goburn' && github.event.repository.private == false
     runs-on: ubuntu-24.04
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
-      - name: Validar sintaxe e iniciar MySQL
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Validate pinned revisions and Core
         run: |
-          find app config public tests deploy -name '*.php' -print0 | xargs -0 -n1 php -l
-          php -r 'exit(extension_loaded("pdo_mysql") ? 0 : 1);'
-          sudo systemctl start mysql
-          mysql -uroot -proot -e 'CREATE DATABASE goburn_test'
-          mysql -uroot -proot goburn_test < database/001_initial.sql
-          mysql -uroot -proot goburn_test < database/002_access.sql
-          mysql -uroot -proot goburn_test < database/003_analysis_page.sql
-          mysql -uroot -proot goburn_test < database/004_intelligence.sql
-          mysql -uroot -proot goburn_test < database/005_creatives.sql
-          mysql -uroot -proot goburn_test < database/006_observation_sources.sql
-          mysql -uroot -proot goburn_test < database/007_member_credentials.sql
-      - name: Validar eventos de acesso e navegação
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = '12bf994a200da39629b8380cf44cdada21f74002'
+          test "$(sed -n 's/^revision=//p' qa/isolated.sh)" = '910d9cfcd287923d89a32f08eb6fc213175f196b'
+          node --test core/*.test.mjs
+          bash qa/container.sh --prepare-only
+      - name: Run PHP, MySQL and HTTP offline
         run: |
-          printf '%s\n' "<?php return ['dsn'=>'mysql:host=127.0.0.1;dbname=goburn_test;charset=utf8mb4','user'=>'root','password'=>'root'];" > config/database.php
-          printf '%s\n' "<?php return ['admin_email'=>'editor@example.invalid','mail_from'=>'go@example.invalid','lastlink_product'=>'test-product','webhook_key'=>'00000000000000000000000000000000'];" > config/service.php
-          php tests/access.php
-          php tests/member_credentials.php
-          php tests/ui_dates.php
-          php tests/smtp.php
-          php deploy/self-test.php
-          php tests/intelligence.php
-          php tests/creatives.php
-          php tests/import_observations.php
-          # Real OTP/HTTP acceptance requires HTTPS and a configured SMTP mailbox.
-
-      - name: Gerar pacote FTP sem credenciais
-        run: python3 deploy/build_ftp.py
+          set -euo pipefail
+          if php -r 'exit(PHP_VERSION_ID>=80300 && extension_loaded("pdo_mysql") ? 0 : 1);' && command -v mysqld && command -v mysql && command -v ip && command -v setpriv; then
+            sudo unshare --net -- bash -ec 'ip link set lo up; exec setpriv --reuid="$1" --regid="$2" --clear-groups --no-new-privs env -i PATH="$3" HOME=/tmp bash qa/isolated.sh' _ "$(id -u)" "$(id -g)" "$PATH"
+          else
+            bash qa/container.sh
+          fi
