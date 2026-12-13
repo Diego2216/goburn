@@ -45,9 +45,10 @@ function metaLibraryReference(string $url): array {
 function metaLibraryBatch(string $input): array {
     if(strlen($input)>65536)throw new InvalidArgumentException('Limite de 64 KB.');
     $lines=preg_split('/\r\n|\r|\n/',$input);$out=[];
-    if(count($lines)>201)throw new InvalidArgumentException('Limite de 200 links.');
+    $total=0;
     foreach($lines as $i=>$line){
         if(trim($line)==='')continue;
+        if(++$total>200)throw new InvalidArgumentException('Limite de 200 links.');
         try{$ref=metaLibraryReference(trim($line));}catch(InvalidArgumentException $e){throw new InvalidArgumentException('Linha '.($i+1).': '.$e->getMessage());}
         if(isset($out[$ref['url']])&&$out[$ref['url']]['page_id']!==$ref['page_id'])throw new InvalidArgumentException('Referências conflitantes para o mesmo anúncio.');
         $out[$ref['url']]=$ref;

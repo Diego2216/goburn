@@ -7,7 +7,7 @@ if(!is_string($nonce)||strlen($nonce)!==32){http_response_code(403);exit;}
 header('X-GoBurn-Fixture: '.$nonce);
 $path=parse_url($_SERVER['REQUEST_URI']??'/',PHP_URL_PATH);
 if($path==='/__fixture_ready'){echo 'fixture';return true;}
-$allowed=['/integracoes.php'=>'integracoes.php','/meta-integracao.php'=>'meta-integracao.php','/'=>'index.php','/login.php'=>'login.php','/gestao.php'=>'gestao.php','/painel.php'=>'painel.php','/admin.php'=>'admin.php','/analise.php'=>'analise.php','/amostra.php'=>'amostra.php','/lastlink.php'=>'lastlink.php'];
+$allowed=['/importar.php'=>'importar.php','/integracoes.php'=>'integracoes.php','/meta-integracao.php'=>'meta-integracao.php','/'=>'index.php','/login.php'=>'login.php','/gestao.php'=>'gestao.php','/painel.php'=>'painel.php','/admin.php'=>'admin.php','/analise.php'=>'analise.php','/amostra.php'=>'amostra.php','/lastlink.php'=>'lastlink.php'];
 if(!isset($allowed[$path])){http_response_code(404);return true;}
 $_SERVER['HTTPS']=($_SERVER['HTTP_X_FIXTURE_INSECURE']??'')==='1'?'off':'on';
 require dirname(__DIR__).'/public/'.$allowed[$path];

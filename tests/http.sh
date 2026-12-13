@@ -81,6 +81,42 @@ for market in BR US; do
 done
 cmp config/meta.php "$scratch/meta.saved"
 cmp config/service.php "$scratch/service.before"
+# Admin-only local link review. Do not follow any external links.
+get importar.php
+ref='https://www.facebook.com/ads/library/?id=901234567890&view_all_page_id=9012'
+post 200 importar.php -d action=links --data-urlencode "links=$ref"
+present 'Confirme a autorização.'
+preview_links(){
+  post 200 importar.php -d action=links -d authorized=yes --data-urlencode "links=$1"
+  preview=$(sed -n 's/.*name="preview" value="\([a-f0-9]*\)".*/\1/p' "$page")
+  [[ $preview =~ ^[a-f0-9]{32}$ ]]
+}
+save_batch(){
+  post 200 importar.php -d action=drafts -d authorized=yes -d "preview=$preview"
+}
+preview_links "$ref"$'\n'"$ref"
+present 'Referências únicas: 1.'
+present 'view_all_page_id%3D9012'
+post 200 importar.php -d action=drafts -d "preview=$preview"
+present 'Valide novamente'
+save_batch
+present 'Novos rascunhos: 1.'
+draft=$(sed -n 's/.*admin.php?id=\([0-9]*\)">Editar análise.*/\1/p' "$page")
+[[ $draft =~ ^[0-9]+$ ]]
+save_batch
+present 'Valide novamente'
+preview_links "$ref"
+save_batch
+present 'Novos rascunhos: 0.'
+present 'Referências já cadastradas: 1.'
+preview_links "https://facebook.com/ads/library/?id=901234567891"$'\n'"$ref"9
+save_batch
+present 'já está associado a outra página'
+get "admin.php?id=$draft"
+present 'Anúncio Meta 901234567890'
+present 'value="9012"'
+get 'admin.php?status=draft&q=901234567891'
+absent 'Anúncio Meta 901234567891'
 get admin.php
 post 303 admin.php -d action=publish -d visibility=subscriber -d title=CURADORIA_EXCLUSIVA -d editorial_text=EXCLUSIVA_HTTP_TESTE -d source_url=https://example.invalid -d niche=educacao -d language_code=pt -d funnel_type=quiz -d offer_market=BR -d product_type=digital
 id=$(sed -n 's/^Location: admin.php?id=\([0-9]*\)&saved=1.*/\1/Ip' "$headers")
@@ -104,7 +140,7 @@ present 'Crie sua senha definitiva'
 post 303 login.php -d action=change -d password=fixture-member-2026 -d confirm=fixture-member-2026
 location 'painel.php'
 get painel.php
-present 'EXCLUSIVA_HTTP_TESTE'; absent 'RASCUNHO_HTTP_TESTE'
+present 'EXCLUSIVA_HTTP_TESTE'; absent 'RASCUNHO_HTTP_TESTE'; absent 'Anúncio Meta 901234567890'
 get 'painel.php?funnel=quiz&niche=educacao&language=pt&offer_market=BR&product=digital'
 present 'EXCLUSIVA_HTTP_TESTE'
 get 'painel.php?funnel=vsl'
@@ -116,6 +152,7 @@ get 'painel.php?view=favorites'; present 'EXCLUSIVA_HTTP_TESTE'
 post 303 'painel.php?view=favorites' -d action=remove -d "id=$id"
 get 'painel.php?view=favorites'; absent 'EXCLUSIVA_HTTP_TESTE'
 status 403 gestao.php
+status 403 importar.php
 status 403 integracoes.php
 status 403 "$meta"
 absent "$token"

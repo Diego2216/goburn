@@ -49,3 +49,47 @@ function importObservations(array $rows): array {
         $db->commit(); return [$added,$existing];
     } catch(Throwable $e) { if($db->inTransaction()) $db->rollBack(); throw $e; }
 }
+
+/** Input comes only from a validated, administrator-confirmed session preview. */
+function saveMetaDrafts(array $refs): array {
+    if (!$refs || count($refs)>200) throw new InvalidArgumentException('Revise o lote antes de salvar.');
+    $db=database();
+    if ((int)query("SELECT GET_LOCK('goburn_meta_drafts', 3)")->fetchColumn()!==1) {
+        throw new InvalidArgumentException('Outra importação está em andamento. Tente novamente.');
+    }
+    try {
+        $db->beginTransaction();
+        $pages=array_column($refs,'page_id','url');
+        $urls=array_keys($pages);
+        $marks=implode(',',array_fill(0,count($urls),'?'));
+        $found=query("SELECT id, source_url, page_id FROM analyses WHERE source_url IN ($marks) ORDER BY id FOR UPDATE",$urls);
+        $known=[];
+        foreach ($found as $item) {
+            $url=$item['source_url'];
+            $known[$url] ??= (int)$item['id'];
+            $page=$pages[$url]??'';
+            if ($page!=='' && ($item['page_id']??'')!=='' && $page!==$item['page_id']) {
+                throw new InvalidArgumentException('O anúncio já está associado a outra página. Revise o lote.');
+            }
+        }
+        $ids=[];$added=0;
+        foreach ($refs as $ref) {
+            $url=$ref['url'];
+            if (!isset($known[$url])) {
+                $title=$ref['ad_id']!==''?'Anúncio Meta '.$ref['ad_id']:'Página Meta '.$ref['page_id'];
+                query("INSERT INTO analyses (title,editorial_text,source_url,visibility,page_id,published_at) VALUES (?,'',?,'subscriber',?,NULL)",
+                    [$title,$url,$ref['page_id']===''?null:$ref['page_id']]);
+                $known[$url]=(int)$db->lastInsertId();
+                $added++;
+            }
+            $ids[]=$known[$url];
+        }
+        $db->commit();
+        return [$added,$ids];
+    } catch (Throwable $e) {
+        if ($db->inTransaction()) $db->rollBack();
+        throw $e;
+    } finally {
+        query("SELECT RELEASE_LOCK('goburn_meta_drafts')")->fetchColumn();
+    }
+}
