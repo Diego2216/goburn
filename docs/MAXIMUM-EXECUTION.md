@@ -20,7 +20,7 @@ Ativado em 12/12/2026. Diretriz de execução, não um modo de plataforma nem pr
 | QA-03 | P0 | Suíte com gestão Meta em d0f1a43, HTTP pendente | Validar sessão, perfis e gestão Meta no ambiente descartável, sem SMTP ou consultas externas |
 | DOC-01 | P1 | Atualizado no frontend a278db7; revisão documental concluída | Atualizar documentação de instalação e autenticação conforme código, sem dados sensíveis |
 | META-01 | P0 | Configurador e paginação: 18 verificações locais aprovadas no frontend e4fe3a6; publicação e API real pendentes | Configuração privada e teste oficial autorizado com credenciais reais |
-| DATA-01 | P0 | Prévia de referências implementada; persistência e curadoria pendentes | Dados reais autorizados, rastreáveis, sem inferir vendas |
+| DATA-01 | P0 | Gravação de referências como rascunhos implementada em 32e8006. Testes PHP/MySQL e curadoria real pendentes | Dados reais autorizados, rastreáveis, sem inferir vendas |
 | BILL-01 | P0 | Pendente de ação administrativa | Renovar chave, vincular UUID, homologar pagamento, acesso e cancelamento |
 | CF-01 | P2 | Roteiro preparado | Cloudflare autorizado e gratuito, sem alterar DNS sem aprovação |
 | LAUNCH-01 | P0 | Bloqueado por META/DATA/BILL/QA | Aceite comercial, documentos legais e suporte; não habilitar vendas automaticamente |
