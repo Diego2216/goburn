@@ -8,10 +8,14 @@ function accessTime(string $timestamp): string
         throw new InvalidArgumentException('Data inválida');
     }
     $zone = ($parts[3] ?? '') ?: 'Z';
+    if ($zone !== 'Z' && ((int)substr($zone,1,2)>23 || (int)substr($zone,4,2)>59)) throw new InvalidArgumentException('Data inválida');
+    if (substr($parts[1],0,4)==='0000') throw new InvalidArgumentException('Data inválida');
     $date = new DateTimeImmutable($parts[1].$zone);
     $warnings = DateTimeImmutable::getLastErrors();
     if ($warnings && ($warnings['warning_count'] || $warnings['error_count'])) throw new InvalidArgumentException('Data inválida');
-    return $date->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s').'.'.str_pad($parts[2] ?? '', 7, '0');
+    $utc=$date->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s');
+    if (strlen($utc)!==19 || substr($utc,0,4)==='0000') throw new InvalidArgumentException('Data inválida');
+    return $utc.'.'.str_pad($parts[2] ?? '', 7, '0');
 }
 
 function applyEvent(array $event, string $product): ?string
