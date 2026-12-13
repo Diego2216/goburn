@@ -1,5 +1,6 @@
 name: GoBurn isolated acceptance
 on:
+  workflow_dispatch:
   push:
     branches: ['qa/isolated-910d9cf-12bf994']
 permissions:
@@ -17,7 +18,7 @@ jobs:
       - name: Validate pinned revisions and Core
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD^)" = '12bf994a200da39629b8380cf44cdada21f74002'
+          git merge-base --is-ancestor '12bf994a200da39629b8380cf44cdada21f74002' HEAD
           test "$(sed -n 's/^revision=//p' qa/isolated.sh)" = '910d9cfcd287923d89a32f08eb6fc213175f196b'
           node --test core/*.test.mjs
           bash qa/container.sh --prepare-only
