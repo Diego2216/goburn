@@ -34,7 +34,7 @@ with tarfile.open(sys.argv[1]) as tar:
         files.add(entry.name)
     required={'tests/'+name for name in ('access.php','member_credentials.php','ui_dates.php',
         'intelligence.php','creatives.php','import_observations.php','deploy_receipt.php',
-        'meta_setup.php','meta_pagination.php','http.sh','http_fixture.php','http_router.php')}
+        'meta_setup.php','meta_pagination.php','lastlink_offline.php','http.sh','http_fixture.php','http_router.php')}
     if required-files:
         sys.exit('Missing test inputs: '+str(sorted(required-files)))
     print('Prepared',len(required),'test files')
@@ -46,6 +46,11 @@ python3 "$qa/schema.py" "$dir/preflight"
 python3 "$dir/preflight/deploy/build_ftp.py"
 python3 "$qa/package_check.py" "$dir/preflight/dist/goburn-ftp.zip"
 python3 "$qa/test_package.py" "$dir/preflight/dist/goburn-ftp.zip"
+if command -v node >/dev/null; then
+  (cd "$dir/preflight" && node --test "$qa/forms.test.mjs")
+else
+  echo "SKIP: frontend form tests require Node 22+ on host" >&2
+fi
 echo "Archive ready: $revision"
 if [[ ${1:-run} == --prepare-only ]]; then
   echo 'Preparation only. PHP/MySQL and HTTP have not run.'

@@ -13,11 +13,11 @@ Ativado em 12/12/2026. Diretriz de execução, não um modo de plataforma nem pr
 | ID | Prioridade | Estado | Aceite |
 |---|---|---|---|
 | CORE-01 | P0 | Implementado e testado localmente | Core 0.2.0, 17 testes registrados em qa/README.md |
-| CORE-02 | P1 | Recibo observado em checkpoint 06; revalidação pendente | GET público e comparação com SHA atual, sem confundir marcador com integridade |
+| CORE-02 | P1 | Recibo FTP f560175 confirmado novamente pelo navegador, monitor em timeout | GET público e comparação com SHA atual, sem confundir marcador com integridade |
 | CORE-03 | P2 | Bloqueado por quota Render | Serviço Free legítimo, sem apagar outros projetos nem cobrança; verificar status live |
 | QA-01 | P0 | Executor isolado preparado | MySQL 8 descartável, sete migrações, 16 verificações e suítes funcionais aprovadas |
 | QA-02 | P0 | Preparação aprovada em cópia local. Execução PHP/MySQL bloqueada por dependências, ver [registro](checkpoints/2026-12-12-homologacao.md) | Homologação PHP/MySQL em ambiente separado sem credenciais reais |
-| QA-03 | P0 | Suíte com gestão Meta em d0f1a43, HTTP pendente | Validar sessão, perfis e gestão Meta no ambiente descartável, sem SMTP ou consultas externas |
+| QA-03 | P0 | Formulários simulados 6/6 em 910d9cf, HTTP autenticado pendente. [Relatório](checkpoints/2026-12-12-qa-formularios.md) | Validar sessão, perfis e gestão Meta no ambiente descartável, sem SMTP ou consultas externas |
 | DOC-01 | P1 | Atualizado no frontend a278db7; revisão documental concluída | Atualizar documentação de instalação e autenticação conforme código, sem dados sensíveis |
 | META-01 | P0 | Configurador e paginação: 18 verificações locais aprovadas no frontend e4fe3a6; publicação e API real pendentes | Configuração privada e teste oficial autorizado com credenciais reais |
 | DATA-01 | P0 | Gravação de referências como rascunhos implementada em 32e8006. Testes PHP/MySQL e curadoria real pendentes | Dados reais autorizados, rastreáveis, sem inferir vendas |
