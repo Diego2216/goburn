@@ -124,6 +124,16 @@
     const msg=document.createElement('span');msg.textContent=status.textContent.trim();toast.append(msg);toast.addEventListener('pointerdown',()=>toast.remove());document.body.append(toast);setTimeout(()=>toast.remove(),5000);
   }
   // Show indeterminate feedback only during actual native submission. No disabled submitter.
-  document.querySelectorAll('form').forEach(form=>form.addEventListener('submit',()=>{if(active())form.classList.add('gb-submitting')}));
-  window.addEventListener('pageshow',()=>document.querySelectorAll('.gb-submitting').forEach(el=>el.classList.remove('gb-submitting')));
+  let pageVersion=0;
+  document.querySelectorAll('form').forEach(form=>form.addEventListener('submit',event=>{
+    // Wait for the confirmation handler in ui.js before showing progress.
+    const version=pageVersion;
+    setTimeout(()=>{
+      if(version===pageVersion && !event.defaultPrevented && active())form.classList.add('gb-submitting');
+    },0);
+  }));
+  window.addEventListener('pageshow',()=>{
+    pageVersion++;
+    document.querySelectorAll('.gb-submitting').forEach(el=>el.classList.remove('gb-submitting'));
+  });
 })();

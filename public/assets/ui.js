@@ -24,7 +24,7 @@
      if(form.dataset.submitting==='yes'){event.preventDefault();return;}
      form.dataset.submitting='yes';
      const b=event.submitter;
-     if(b){b.setAttribute('aria-busy','true');b.dataset.originalText=b.textContent;setTimeout(()=>{if(document.visibilityState==='visible')b.textContent='Processando…'},0);}
+     if(b){b.setAttribute('aria-busy','true');b.dataset.originalText=b.textContent;setTimeout(()=>{if(form.dataset.submitting==='yes' && !event.defaultPrevented && document.visibilityState==='visible')b.textContent='Processando…'},0);}
    });
  });
  window.addEventListener('pageshow',()=>document.querySelectorAll('form[data-submitting]').forEach(form=>{delete form.dataset.submitting;form.querySelectorAll('[aria-busy]').forEach(b=>{b.removeAttribute('aria-busy');if(b.dataset.originalText)b.textContent=b.dataset.originalText;})}));
