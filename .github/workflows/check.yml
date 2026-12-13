@@ -1,38 +1,22 @@
 name: Validar GoBurn
-on: [workflow_dispatch]
+on:
+  workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: goburn-qa-manual
+  cancel-in-progress: false
 jobs:
-  php-mysql:
+  qa-isolated:
+    if: ${{ github.event.repository.private == false && github.ref == 'refs/heads/engineering/goburn-core' }}
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - name: Validar sintaxe e iniciar MySQL
-        run: |
-          find app config public tests deploy -name '*.php' -print0 | xargs -0 -n1 php -l
-          php -r 'exit(extension_loaded("pdo_mysql") ? 0 : 1);'
-          sudo systemctl start mysql
-          mysql -uroot -proot -e 'CREATE DATABASE goburn_test'
-          mysql -uroot -proot goburn_test < database/001_initial.sql
-          mysql -uroot -proot goburn_test < database/002_access.sql
-          mysql -uroot -proot goburn_test < database/003_analysis_page.sql
-          mysql -uroot -proot goburn_test < database/004_intelligence.sql
-          mysql -uroot -proot goburn_test < database/005_creatives.sql
-          mysql -uroot -proot goburn_test < database/006_observation_sources.sql
-          mysql -uroot -proot goburn_test < database/007_member_credentials.sql
-      - name: Validar eventos de acesso e navegação
-        run: |
-          printf '%s\n' "<?php return ['dsn'=>'mysql:host=127.0.0.1;dbname=goburn_test;charset=utf8mb4','user'=>'root','password'=>'root'];" > config/database.php
-          printf '%s\n' "<?php return ['admin_email'=>'editor@example.invalid','mail_from'=>'go@example.invalid','lastlink_product'=>'test-product','webhook_key'=>'00000000000000000000000000000000'];" > config/service.php
-          php tests/access.php
-          php tests/member_credentials.php
-          php tests/ui_dates.php
-          php tests/smtp.php
-          php deploy/self-test.php
-          php tests/intelligence.php
-          php tests/creatives.php
-          php tests/import_observations.php
-          # Real OTP/HTTP acceptance requires HTTPS and a configured SMTP mailbox.
-
-      - name: Gerar pacote FTP sem credenciais
-        run: python3 deploy/build_ftp.py
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Core local regression
+        run: node --test core/*.test.mjs
+      - name: Validate package, schema and disposable PHP/MySQL/HTTP
+        run: bash qa/container.sh
