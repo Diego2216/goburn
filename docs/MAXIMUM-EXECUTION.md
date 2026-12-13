@@ -36,3 +36,6 @@ Suspender criação e homologação editorial de conteúdo. Homologar exclusivam
 
 ## QA FIRST — regressão Lastlink
 Correção de datas fora do formato de 28 caracteres UTC, preservando precisão de sete casas. Frontend e3af46d4941adcfd9b46503fb6967d0304761611: 16 verificações offline e cinco do recibo aprovadas nesta sessão. Não significa aceite de pagamentos ou transações SQL. Runner e hash de referência FTP atualizados; ZIP integral precisa ser reconstruído. Produção não alterada; conteúdo continua suspenso.
+
+## QA FIRST — etapa integrada
+Preservar conteúdo suspenso. Frontend 6a39df0d5bcb3d3211a6b6f373fa7e35bbcaa6c9: suítes de configuração, credenciais e SMTP registradas e conferidas, sem alteração de código de produção. Consolidar execução integrada no executor descartável. A integração externa e a publicação continuam bloqueadas até aceite.

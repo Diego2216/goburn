@@ -2,7 +2,7 @@
 # Run from the Core repository in a disposable Linux environment without external networking.
 set -euo pipefail
 umask 077
-revision=910d9cfcd287923d89a32f08eb6fc213175f196b
+revision=6a39df0d5bcb3d3211a6b6f373fa7e35bbcaa6c9
 qa=$(cd "$(dirname "$0")" && pwd)
 missing=0
 for tool in python3 git tar php mysqld mysql curl cmp; do
@@ -46,6 +46,9 @@ find app public deploy tests -name '*.php' -print0 | xargs -0 -n1 php -l >/dev/n
 php deploy/self-test.php
 php tests/deploy_receipt.php
 php -d disable_functions=mail,curl_exec tests/lastlink_offline.php
+for test in integration_offline credentials_offline smtp_offline; do
+  php -d disable_functions=mail,curl_exec "tests/$test.php"
+done
 php -d disable_functions=mail,curl_exec tests/meta_setup.php
 php -d disable_functions=mail,curl_exec tests/meta_pagination.php
 python3 deploy/build_ftp.py

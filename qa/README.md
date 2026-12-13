@@ -40,3 +40,6 @@ O código 2 na ausência de Docker ou dependências indica bloqueio. Só a concl
 ## Verificações de formulário
 
 A preparação exige os 13 arquivos de teste, incluindo lastlink_offline.php. Com Node 22+ disponível no host, qa/container.sh também executa seis cenários com DOM simulado sobre os scripts do arquivo Git. Sem Node, essa etapa aparece como SKIP e fica pendente. O resultado do contêiner não substitui os testes do navegador.
+
+## QA FIRST — homologação local consolidada
+Frontend fixado: 6a39df0d5bcb3d3211a6b6f373fa7e35bbcaa6c9. 76 verificações locais aprovadas nesta sessão em PHP 8.4.24: 21 regressões de Lastlink/recibo reexecutadas, cinco de criativos, 23 de configuração/backup/rotação Lastlink, 15 de credenciais e 12 de modelos SMTP. Os blobs PHP consultados e as três novas suítes foram verificados pelo SHA Git. Os testes não executam SQL, transporte SMTP, pagamento ou consulta externa. O runner inclui as novas suítes antes da instância MySQL. Sem Docker/MySQL no executor desta sessão.

@@ -34,7 +34,7 @@ with tarfile.open(sys.argv[1]) as tar:
         files.add(entry.name)
     required={'tests/'+name for name in ('access.php','member_credentials.php','ui_dates.php',
         'intelligence.php','creatives.php','import_observations.php','deploy_receipt.php',
-        'meta_setup.php','meta_pagination.php','lastlink_offline.php','http.sh','http_fixture.php','http_router.php')}
+        'meta_setup.php','meta_pagination.php','lastlink_offline.php','integration_offline.php','credentials_offline.php','smtp_offline.php','http.sh','http_fixture.php','http_router.php')}
     if required-files:
         sys.exit('Missing test inputs: '+str(sorted(required-files)))
     print('Prepared',len(required),'test files')
